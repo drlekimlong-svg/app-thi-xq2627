@@ -1,0 +1,74 @@
+{
+ "ma_de": "TH4",
+ "the": "",
+ "ca": "chinh",
+ "phien_ban": 0,
+ "nguoi_soan": [],
+ "trang_thai": "nhap",
+ "a": {
+  "o": {
+   "a1": {
+    "dat": [
+     "dung"
+    ]
+   },
+   "a2": {
+    "dat": [
+     "co"
+    ]
+   },
+   "a3": {
+    "dat": [
+     "ruot_non"
+    ]
+   },
+   "a4": {
+    "dat": []
+   },
+   "a5": {
+    "dat": []
+   },
+   "a6": {
+    "dat": []
+   },
+   "a7": {
+    "dat": []
+   },
+   "a8": {
+    "dat": []
+   },
+   "a9": {
+    "dat": []
+   },
+   "a10": {
+    "dat": []
+   }
+  }
+ },
+ "b": {
+  "tru_moi_dau": 0.25,
+  "tru_toi_da": 0.75,
+  "dau_hieu": []
+ },
+ "c": {
+  "van_de": {
+   "dung": [],
+   "gan_dung": {}
+  },
+  "tin_cay": {
+   "dat": []
+  },
+  "chua_tra_loi": {
+   "can_it_nhat_mot": [],
+   "khong_duoc_chon": []
+  }
+ },
+ "d": {
+  "viec": {},
+  "ket_luan": {
+   "mau": "",
+   "tieu_chi_van_de": "",
+   "tieu_chi_viec": ""
+  }
+ }
+}

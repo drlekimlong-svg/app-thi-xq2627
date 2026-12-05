@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản lý buổi thi</title>
+<link rel="stylesheet" href="chung.css"></head>
+<body class="cuon"><main id="goc"></main>
+<script src="cau_hinh.js"></script><script src="chung.js"></script>
+<script>
+'use strict';
+const {$, $$, esc, hhmmss} = APP;
+const TEN_DOT = {chua_mo: 'Chưa mở', mo_vao: 'Đang cho vào', dang_lam: 'Đang làm bài', da_khoa: 'Đã khóa'};
+const TEN_PHAN = {0: 'Lý thuyết', 1: 'Đọc phim', 2: '5 câu có phim'};
+let T = null;
+APP.tuGiuTu(document.body);
+APP.canPin($('#goc'), 'quan_ly', batDau, {tieuDe: 'Quản lý · nhập PIN'});
+function batDau() {
+  $('#goc').innerHTML = `<div class="dau-app">${APP.thuongHieu()}<b style="font-size:19px">Quản lý buổi thi</b><span class="gian"></span><a class="nut nho phu" href="${APP.lienKet('giam_thi.html')}">Giám thị</a></div><div class="q-khung" id="q-khung"></div>`;
+  tai(); setInterval(tai, 4000);
+}
+async function tai() {
+  try { T = await APP.nv('ql_tt', {}, {im: true}); ve(); }
+  catch (e) { if (e.ma === 401 || e.ma === 403) { APP.datTk('quan_ly', ''); location.reload(); } }
+}
+async function viec(khoa, hamTen, them = {}, xong) {
+  try { const r = await APP.guiCoBao(khoa, () => APP.nv(hamTen, them)); if (xong) xong(r); tai(); return r; }
+  catch (e) { if (!e.cho) APP.bao(e.message, 'loi'); }
+}
+const lenhQL = (khoa, lenh, them, xong) => viec(khoa, 'ql_lenh', {lenh, ...them}, xong);
+function ve() {
+  const k = $('#q-khung');
+  if (k.dataset.da) { capNhat(); return; }
+  k.dataset.da = 1;
+  k.innerHTML = `<div id="q-tt"></div>
+  <div class="khung"><h2 style="margin-top:0">Bản đến muộn chờ duyệt</h2><div id="q-muon" class="cuon-ngang"></div></div>
+  <div class="khung"><h2 style="margin-top:0">Mở lại bài đã khóa</h2><p class="goi-y">Nhập số phút cho từng phần. 0 là không mở phần đó; ít nhất một số lớn hơn 0.</p>
+    <div class="ngang" style="align-items:flex-end"><label style="margin:0">Mã học viên<input id="m-ma" style="width:170px;font-size:18px"></label><label style="margin:0">Lý thuyết (phút)<input id="m-p0" type="number" min="0" max="60" value="0" style="width:120px;font-size:18px"></label>
+    <label style="margin:0">5 câu có phim (phút)<input id="m-p2" type="number" min="0" max="60" value="0" style="width:120px;font-size:18px"></label><label style="margin:0">Đọc phim (phút)<input id="m-p1" type="number" min="0" max="60" value="5" style="width:120px;font-size:18px"></label>
+    <label style="margin:0;flex:1;min-width:220px">Lý do (bắt buộc)<input id="m-ly" style="font-size:18px"></label>${APP.nutGui('molai', 'nho', 'Mở lại', 'id="m-ok"')}</div><div id="m-kq" class="goi-y" role="status"></div></div>
+  <div class="khung"><h2 style="margin-top:0">Nạp tệp bài từ USB</h2><p class="goi-y">Tệp bai_mayNN_….json xuất từ máy thi khi mất mạng quá hạn gửi. Mỗi phần (lý thuyết, đọc phim, 5 câu có phim) được xét riêng: nhận khi thời điểm làm không quá hạn của phần đó và bản mới hơn bản đang có.</p>
+    <label style="margin:0">Chọn tệp<input type="file" id="q-tep" accept=".json" multiple style="font-size:16px"></label><div id="q-tep-kq" class="nho" role="status" style="margin-top:8px"></div></div>
+  <div class="khung"><h2 style="margin-top:0">Danh sách nhóm để in</h2><div class="ngang">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button class="nut nho phu" type="button" data-nhom="${n}">Nhóm ${n}</button>`).join('')}</div></div>
+  <div class="khung"><h2 style="margin-top:0">Bài thử</h2><p class="goi-y">Bỏ mọi bài của mã thử (nhóm 0). Dòng nhật ký vẫn giữ.</p>${APP.nutGui('xoa-thu', 'nho do', 'Xóa bài thử', 'id="q-xoathu"')}</div>
+  <div class="khung"><h2 style="margin-top:0">Nhật ký</h2><button class="nut nho phu" id="n-tai" type="button">Xem 200 dòng mới nhất</button><pre id="n-kq" style="max-height:320px;overflow:auto;font-size:13px;white-space:pre-wrap;word-break:break-all"></pre></div>`;
+  k.addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'q-xoathu') { if (await APP.xacNhan('Xóa bài thử', 'Bỏ mọi bài của mã thử (nhóm 0)? Dòng nhật ký vẫn giữ.', 'Xóa')) lenhQL('xoa-thu', 'xoa_bai_thu', {}, r => APP.bao(`Đã bỏ ${r.so_bai} bài thử`, 'tot')); }
+    else if (t.id === 'm-ok') lenhQL('molai', 'mo_lai_bai', {ma_hv: $('#m-ma').value.trim(), phut_0: +$('#m-p0').value, phut_1: +$('#m-p1').value, phut_2: +$('#m-p2').value, ly_do: $('#m-ly').value},
+      r => { $('#m-kq').innerHTML = `Mã vào riêng cho học viên này: <span class="ma-lon" style="font-size:40px">${esc(r.ma_vao)}</span> Vào một máy trống bằng mã học viên và mã này.`; });
+    else if (t.dataset.muon) lenhQL('muon' + t.dataset.muon + t.dataset.bai + t.dataset.phan + t.dataset.pb, 'duyet_den_muon', {bai: t.dataset.bai, phan: +t.dataset.phan, pb: +t.dataset.pb, dong_y: t.dataset.muon === '1'});
+    else if (t.dataset.nhom) inDanhSach(+t.dataset.nhom);
+    else if (t.id === 'n-tai') { try { const n = await APP.nv('ql_nhat_ky', {tu: Math.max(0, T.n_nhat_ky - 200)}); $('#n-kq').textContent = n.dong.map(x => JSON.stringify(x)).join('\n') || '(chưa có dòng nào)'; } catch (er) { APP.bao(er.message, 'loi'); } }
+  });
+  $('#q-tep').onchange = async e => {
+    const kq = [], dong = (ten, r) => `<div><b>${esc(ten)}</b>: ` + ['phan_0', 'phan_1', 'phan_2'].filter(x => r[x] !== undefined).map(x => `${TEN_PHAN[+x.slice(5)]}: ${r[x] === 'nhan' ? 'đã nhận' : 'chưa nhận (' + esc(r[x]) + ')'}`).join(' · ') + '</div>';
+    for (const f of e.target.files) {
+      let tep = null;
+      try { tep = JSON.parse(await f.text()); kq.push(dong(f.name, await APP.nv('ql_lenh', {lenh: 'nap_tep_bai', tep}))); }
+      catch (er) {
+        if (er.du && er.du.can_tao_bai && tep && await APP.xacNhan('Tạo bài từ tệp', er.message, 'Tạo bài')) {
+          try { kq.push(dong(f.name, await APP.nv('ql_lenh', {lenh: 'nap_tep_bai', tep, tao_bai: true})) + '<div class="nho">đã tạo bài đã khóa từ tệp</div>'); } catch (e2) { kq.push(`<div class="mau-do"><b>${esc(f.name)}</b>: ${esc(e2.message)}</div>`); }
+        } else kq.push(`<div class="mau-do"><b>${esc(f.name)}</b>: ${esc(er.message)}</div>`);
+      }
+    }
+    $('#q-tep-kq').innerHTML = kq.join(''); e.target.value = ''; tai();
+  };
+  capNhat();
+}
+function capNhat() {
+  const t = T;
+  $('#q-tt').innerHTML = `<div class="khung"><h2 style="margin-top:0">Tình trạng đợt</h2>
+    ${t.loi.length ? `<p class="mau-do"><b>${t.loi.length} lỗi</b> (đợt dùng tệp lỗi sẽ không Mở vào được; chi tiết xem trên laptop):</p><ul class="loi-ds">${t.loi.map(x => `<li><b>${esc(x.tep)}</b> · ${esc(x.truong)}</li>`).join('')}</ul>` : '<p class="tot-ds">Đề, khóa, danh sách: không có lỗi.</p>'}
+    ${(t.canh_bao || []).map(c => `<p class="goi-y"><b>Lưu ý:</b> ${esc(c)}</p>`).join('')}
+    <p class="nho">Bài đã có ${t.so_bai} · bản đến muộn chờ ${t.so_den_muon}</p>
+    <div class="cuon-ngang"><table class="bang"><tr><th>Đợt</th><th>Đề</th><th>Bộ 5 câu</th><th>Lý thuyết</th><th>Trạng thái</th><th>Bắt đầu</th><th>Khóa</th><th>Số bài</th><th>Bản đến muộn</th></tr>${t.dots.map(d => `<tr><td>${esc(d.ten)}</td><td>${esc(d.de)}</td><td>${esc(d.cau || 'không có')}</td><td>${esc(d.lt || 'không có')}</td><td>${TEN_DOT[d.trang_thai] || d.trang_thai}</td><td>${hhmmss(d.bat_dau)}</td><td>${hhmmss(d.khoa_luc)}</td><td>${d.so_bai}</td><td>${d.so_muon || ''}</td></tr>`).join('')}</table></div></div>`;
+  APP.nv('ql_den_muon', {}, {im: true}).then(r => {
+    $('#q-muon').innerHTML = r.ds.length ? `<table class="bang"><tr><th>Mã</th><th>Máy</th><th>Đợt</th><th>Phần</th><th>Bản</th><th>Mất kết nối từ</th><th>Đến lúc</th><th>Trễ</th><th></th></tr>${r.ds.map(x => `<tr><td>${esc(x.ma_hv)}</td><td>${x.may ?? ''}</td><td>${x.dot}</td><td>${TEN_PHAN[x.phan] || x.phan}</td><td>${x.pb}${x.so_cu ? ' <span class="nho">(còn ' + x.so_cu + ' bản cũ hơn)</span>' : ''}<div class="nho">đang có bản ${x.pb_dang_co}</div></td><td>${hhmmss(x.mat_tu) || '—'}</td><td>${hhmmss(x.luc)}</td><td>${x.tre_giay} giây</td>
+      <td><div class="ngang"><button class="nut nho" data-muon="1" data-bai="${esc(x.ma_hv)}" data-phan="${x.phan}" data-pb="${x.pb}" type="button">Nhận</button><button class="nut nho phu" data-muon="0" data-bai="${esc(x.ma_hv)}" data-phan="${x.phan}" data-pb="${x.pb}" type="button">Bỏ</button></div></td></tr>`).join('')}</table>` : '<p class="goi-y">Không có.</p>';
+  }).catch(() => {});
+}
+/* Trang in danh sách nhóm: dựng ở trình duyệt, thoát ký tự HTML. */
+async function inDanhSach(nhom) {
+  try {
+    const r = await APP.nv('ql_danh_sach', {nhom});
+    const html = `<!doctype html><html lang="vi"><meta charset="utf-8"><title>Danh sách nhóm ${esc(r.nhom)}</title><style>body{font:16px/1.4 "Be Vietnam Pro","Segoe UI",sans-serif;margin:24px;color:#000}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:6px 10px;text-align:left}button{font:inherit;padding:8px 16px;margin-bottom:12px}@media print{button{display:none}}</style>
+      <button onclick="print()">In</button><h2>Danh sách nhóm ${esc(r.nhom)}</h2><table><tr><th>Máy</th><th>Mã học viên</th><th>Họ tên</th></tr>${r.ds.map(x => `<tr><td>${esc(x.may)}</td><td>${esc(x.ma_hv)}</td><td>${esc(x.ho_ten)}</td></tr>`).join('')}</table></html>`;
+    window.open(URL.createObjectURL(new Blob([html], {type: 'text/html'})), '_blank');
+  } catch (e) { APP.bao(e.message, 'loi'); }
+}
+</script></body></html>

@@ -1,0 +1,14 @@
+# Ảnh chụp kiểm giao diện (không đăng lên Pages)
+web_online/_anh_kiem/
+
+# Python
+__pycache__/
+*.pyc
+
+# Bí mật, đề thật, dữ liệu bài làm: không bao giờ lên GitHub
+BI_MAT/
+*.env
+DE_TREN_APP/
+DE_THU_APP/
+DU_LIEU*/
+*.jsonl

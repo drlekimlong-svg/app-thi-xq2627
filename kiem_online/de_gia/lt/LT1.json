@@ -1,0 +1,465 @@
+{
+  "ma_bo": "LT1",
+  "cau": [
+    {
+      "id": "k01",
+      "cau_dan": "[GIẢ] Câu lý thuyết 1: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k01"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k01"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k01"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k01"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k02",
+      "cau_dan": "[GIẢ] Câu lý thuyết 2: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k02"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k02"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k02"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k02"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k03",
+      "cau_dan": "[GIẢ] Câu lý thuyết 3: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k03"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k03"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k03"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k03"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k04",
+      "cau_dan": "[GIẢ] Câu lý thuyết 4: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k04"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k04"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k04"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k04"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k05",
+      "cau_dan": "[GIẢ] Câu lý thuyết 5: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "2 giờ (giả, số tăng dần)"
+        ],
+        [
+          "p2",
+          "4 giờ (giả, số tăng dần)"
+        ],
+        [
+          "p3",
+          "6 giờ (giả, số tăng dần)"
+        ],
+        [
+          "p4",
+          "8 giờ (giả, số tăng dần)"
+        ]
+      ],
+      "giu_thu_tu": true
+    },
+    {
+      "id": "k06",
+      "cau_dan": "[GIẢ] Câu lý thuyết 6: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k06"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k06"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k06"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k06"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k07",
+      "cau_dan": "[GIẢ] Câu lý thuyết 7: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k07"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k07"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k07"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k07"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k08",
+      "cau_dan": "[GIẢ] Câu lý thuyết 8: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k08"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k08"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k08"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k08"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k09",
+      "cau_dan": "[GIẢ] Câu lý thuyết 9: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k09"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k09"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k09"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k09"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k10",
+      "cau_dan": "[GIẢ] Câu lý thuyết 10: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k10"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k10"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k10"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k10"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k11",
+      "cau_dan": "[GIẢ] Câu lý thuyết 11: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k11"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k11"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k11"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k11"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k12",
+      "cau_dan": "[GIẢ] Câu lý thuyết 12: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k12"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k12"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k12"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k12"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k13",
+      "cau_dan": "[GIẢ] Câu lý thuyết 13: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k13"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k13"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k13"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k13"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k14",
+      "cau_dan": "[GIẢ] Câu lý thuyết 14: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k14"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k14"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k14"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k14"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k15",
+      "cau_dan": "[GIẢ] Câu lý thuyết 15: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k15"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k15"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k15"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k15"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k16",
+      "cau_dan": "[GIẢ] Câu lý thuyết 16: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k16"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k16"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k16"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k16"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k17",
+      "cau_dan": "[GIẢ] Câu lý thuyết 17: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k17"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k17"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k17"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k17"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k18",
+      "cau_dan": "[GIẢ] Câu lý thuyết 18: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k18"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k18"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k18"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k18"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k19",
+      "cau_dan": "[GIẢ] Câu lý thuyết 19: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k19"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k19"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k19"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k19"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "k20",
+      "cau_dan": "[GIẢ] Câu lý thuyết 20: phương án nào đúng?",
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của k20"
+        ],
+        [
+          "p2",
+          "Phương án giả B của k20"
+        ],
+        [
+          "p3",
+          "Phương án giả C của k20"
+        ],
+        [
+          "p4",
+          "Phương án giả D của k20"
+        ]
+      ],
+      "giu_thu_tu": false
+    }
+  ]
+}

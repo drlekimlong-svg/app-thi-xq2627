@@ -1,0 +1,236 @@
+{
+ "ma_de": "TH4",
+ "the": "P13",
+ "ca": "chinh",
+ "phien_ban": 1,
+ "nguoi_soan": [
+  "bo_kiem"
+ ],
+ "trang_thai": "nhap",
+ "a": {
+  "o": {
+   "a1": {
+    "dat": [
+     "dung"
+    ]
+   },
+   "a2": {
+    "dat": [
+     "co"
+    ]
+   },
+   "a3": {
+    "dat": [
+     "ruot_non"
+    ]
+   },
+   "a4": {
+    "dat": [
+     "3_6"
+    ]
+   },
+   "a5": {
+    "dat": [
+     "it",
+     "khong_co"
+    ]
+   },
+   "a6": {
+    "dat": [
+     "co"
+    ]
+   },
+   "a7": {
+    "dat": [
+     "khong"
+    ]
+   },
+   "a8": {
+    "dat": [
+     "khong"
+    ]
+   },
+   "a9": {
+    "dat": [
+     "co"
+    ]
+   },
+   "a10": {
+    "dat": [
+     "binh_thuong"
+    ]
+   }
+  }
+ },
+ "b": {
+  "tru_moi_dau": 0.25,
+  "tru_toi_da": 0.75,
+  "dau_hieu": [
+   {
+    "id": "b1",
+    "ten": "Quai ruột non giãn",
+    "nhan_nhan": [
+     "quai_non_gian"
+    ],
+    "diem": 1,
+    "vong": [
+     {
+      "x": 500,
+      "y": 620,
+      "r": 140
+     },
+     {
+      "x": 380,
+      "y": 760,
+      "r": 90
+     }
+    ]
+   },
+   {
+    "id": "b2",
+    "ten": "Nếp van ngang hết khẩu kính",
+    "nhan_nhan": [
+     "nep_van"
+    ],
+    "diem": 0.5,
+    "vong": [
+     {
+      "x": 540,
+      "y": 580,
+      "r": 70
+     }
+    ]
+   },
+   {
+    "id": "b3",
+    "ten": "Mực nước–hơi chênh độ cao trong cùng quai",
+    "nhan_nhan": [
+     "muc_chenh",
+     "muc_rong"
+    ],
+    "diem": 0.5,
+    "vong": [
+     {
+      "x": 610,
+      "y": 700,
+      "r": 60
+     }
+    ]
+   },
+   {
+    "id": "b4",
+    "ten": "Đại tràng, trực tràng không có hơi",
+    "nhan_nhan": [
+     "dt_khong_hoi"
+    ],
+    "diem": 0.5,
+    "vong": [
+     {
+      "x": 800,
+      "y": 900,
+      "r": 120
+     },
+     {
+      "x": 500,
+      "y": 1100,
+      "r": 90
+     }
+    ]
+   },
+   {
+    "id": "b5",
+    "ten": "Sỏi tĩnh mạch vùng chậu (không điểm, không trừ)",
+    "nhan_nhan": [],
+    "diem": 0,
+    "khong_tru": true,
+    "vong": [
+     {
+      "x": 650,
+      "y": 1150,
+      "r": 40
+     }
+    ]
+   }
+  ]
+ },
+ "c": {
+  "van_de": {
+   "dung": [
+    "tac_non"
+   ],
+   "gan_dung": {
+    "tac_chua_xd": 0.5
+   }
+  },
+  "tin_cay": {
+   "dat": [
+    "ro"
+   ]
+  },
+  "chua_tra_loi": {
+   "can_it_nhat_mot": [
+    "that_nghet",
+    "nguyen_nhan",
+    "quai_kin"
+   ],
+   "khong_duoc_chon": [
+    "khong_co"
+   ]
+  }
+ },
+ "d": {
+  "viec": {
+   "ct_co_cq": {
+    "nhan": "can_lam",
+    "diem": 1,
+    "nhom": "ct"
+   },
+   "ct_khong_cq": {
+    "nhan": "chap_nhan",
+    "diem": 0.5,
+    "nhom": "ct"
+   },
+   "giai_ap": {
+    "nhan": "can_lam",
+    "diem": 0.5
+   },
+   "bao_ngoai": {
+    "nhan": "can_lam",
+    "diem": 0.5
+   },
+   "uong_cq": {
+    "nhan": "chap_nhan",
+    "diem": 0
+   },
+   "mo_ngay": {
+    "nhan": "co_hai",
+    "diem": -0.5
+   },
+   "thut_thao": {
+    "nhan": "co_hai",
+    "diem": -0.5
+   },
+   "cho_ve": {
+    "nhan": "co_hai",
+    "diem": -0.5
+   },
+   "xq_bo_sung": {
+    "nhan": "chap_nhan",
+    "diem": 0
+   },
+   "chinh_ong": {
+    "nhan": "chap_nhan",
+    "diem": 0
+   },
+   "thao_xoan": {
+    "nhan": "co_hai",
+    "diem": -0.5
+   }
+  },
+  "ket_luan": {
+   "mau": "Phim gợi ý tắc ruột non cơ học, nhiều khả năng do dính; em đề nghị chụp CT bụng có cản quang và anh xem bệnh nhân, trong lúc chờ em cho nhịn ăn, đặt ống thông mũi – dạ dày, truyền dịch.",
+   "tieu_chi_van_de": "Tắc ruột non cơ học",
+   "tieu_chi_viec": "CT bụng có cản quang tĩnh mạch hoặc báo bác sĩ ngoại khoa xem"
+  }
+ }
+}

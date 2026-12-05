@@ -1,0 +1,222 @@
+{
+  "ma_de": "TH3",
+  "the": "G03",
+  "ca": "chinh",
+  "phien_ban": 1,
+  "nguoi_soan": [
+    "bo_kiem"
+  ],
+  "trang_thai": "nhap",
+  "a": {
+    "o": {
+      "a1": {
+        "dat": [
+          "dung"
+        ]
+      },
+      "a2": {
+        "dat": [
+          "khong"
+        ]
+      },
+      "a3": {
+        "dat": [
+          "ca_hai"
+        ]
+      },
+      "a4": {
+        "dat": [
+          "6_9"
+        ]
+      },
+      "a5": {
+        "dat": [
+          "khong_co"
+        ]
+      },
+      "a6": {
+        "dat": [
+          "khong_danh_gia"
+        ]
+      },
+      "a7": {
+        "dat": [
+          "khong_loai_tru"
+        ]
+      },
+      "a8": {
+        "dat": [
+          "khong"
+        ]
+      },
+      "a9": {
+        "dat": [
+          "co"
+        ]
+      },
+      "a10": {
+        "khong_cham": true
+      }
+    }
+  },
+  "b": {
+    "tru_moi_dau": 0.25,
+    "tru_toi_da": 0.75,
+    "dau_hieu": [
+      {
+        "id": "b1",
+        "ten": "Quai ruột non giãn, quai giãn chữ U ngược",
+        "nhan_nhan": [
+          "quai_non_gian",
+          "chu_u_nguoc"
+        ],
+        "diem": 1,
+        "vong": [
+          {
+            "x": 460,
+            "y": 520,
+            "r": 110
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "ten": "Ngấn haustra",
+        "nhan_nhan": [
+          "haustra"
+        ],
+        "diem": 0.5,
+        "vong": [
+          {
+            "x": 700,
+            "y": 650,
+            "r": 70
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "ten": "Dấu Rigler",
+        "nhan_nhan": [
+          "rigler"
+        ],
+        "diem": 0.75,
+        "vong": [
+          {
+            "x": 520,
+            "y": 1000,
+            "r": 90
+          }
+        ]
+      },
+      {
+        "id": "b4",
+        "ten": "Hơi tự do dưới hoành",
+        "nhan_nhan": [
+          "hoi_tu_do"
+        ],
+        "diem": 0.25,
+        "vong": [
+          {
+            "x": 300,
+            "y": 250,
+            "r": 60
+          }
+        ]
+      },
+      {
+        "id": "b5",
+        "ten": "Vôi hóa (không điểm, không trừ)",
+        "nhan_nhan": [],
+        "diem": 0,
+        "khong_tru": true,
+        "vong": [
+          {
+            "x": 150,
+            "y": 1180,
+            "r": 50
+          }
+        ]
+      }
+    ]
+  },
+  "c": {
+    "van_de": {
+      "dung": [
+        "xoan_sigma"
+      ],
+      "gan_dung": {
+        "gia_tac_dt": 0.5
+      }
+    },
+    "tin_cay": {
+      "dat": [
+        "can_xac_nhan"
+      ]
+    },
+    "chua_tra_loi": {
+      "can_it_nhat_mot": [
+        "thung",
+        "vi_tri"
+      ],
+      "khong_duoc_chon": [
+        "khong_co"
+      ]
+    }
+  },
+  "d": {
+    "viec": {
+      "bao_ngoai": {
+        "nhan": "can_lam",
+        "diem": 0.5
+      },
+      "ct_co_cq": {
+        "nhan": "can_lam",
+        "diem": 1,
+        "nhom": "ct"
+      },
+      "ct_khong_cq": {
+        "nhan": "chap_nhan",
+        "diem": 0.5,
+        "nhom": "ct"
+      },
+      "giai_ap": {
+        "nhan": "can_lam",
+        "diem": 0.5
+      },
+      "thao_xoan": {
+        "nhan": "can_lam",
+        "diem": 0.5
+      },
+      "uong_cq": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      },
+      "mo_ngay": {
+        "nhan": "co_hai",
+        "diem": -0.5
+      },
+      "cho_ve": {
+        "nhan": "co_hai",
+        "diem": -0.5
+      },
+      "thut_thao": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      },
+      "xq_bo_sung": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      },
+      "chinh_ong": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      }
+    },
+    "ket_luan": {
+      "mau": "Phim gợi ý xoắn đại tràng sigma; cần xác nhận. Bộ kiểm giả để thử app, không phải kết luận lâm sàng.",
+      "tieu_chi_van_de": "Xoắn đại tràng sigma",
+      "tieu_chi_viec": "Tháo xoắn qua nội soi hoặc báo bác sĩ ngoại khoa xem"
+    }
+  }
+}

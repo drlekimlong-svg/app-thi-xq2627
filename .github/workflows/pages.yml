@@ -1,0 +1,28 @@
+# Đăng thư mục web_online/ (trang tĩnh, chỉ có mã) lên GitHub Pages bằng actions chính thức.
+name: Đăng web_online lên GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: ['web_online/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  dang:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dang.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web_online
+      - id: dang
+        uses: actions/deploy-pages@v4

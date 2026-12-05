@@ -1,0 +1,208 @@
+{
+  "ma_de": "TH4D",
+  "the": "P13D",
+  "ca": "du_phong",
+  "phien_ban": 1,
+  "nguoi_soan": [
+    "bo_kiem"
+  ],
+  "trang_thai": "nhap",
+  "a": {
+    "o": {
+      "a1": {
+        "dat": [
+          "dung"
+        ]
+      },
+      "a2": {
+        "dat": [
+          "co"
+        ]
+      },
+      "a3": {
+        "dat": [
+          "dai_trang"
+        ]
+      },
+      "a4": {
+        "dat": [
+          "tren_9"
+        ]
+      },
+      "a5": {
+        "dat": [
+          "khong_co"
+        ]
+      },
+      "a6": {
+        "dat": [
+          "khong_danh_gia"
+        ]
+      },
+      "a7": {
+        "dat": [
+          "khong_loai_tru"
+        ]
+      },
+      "a8": {
+        "dat": [
+          "khong"
+        ]
+      },
+      "a9": {
+        "dat": [
+          "khong"
+        ]
+      },
+      "a10": {
+        "dat": [
+          "binh_thuong"
+        ]
+      }
+    }
+  },
+  "b": {
+    "tru_moi_dau": 0.25,
+    "tru_toi_da": 0.75,
+    "dau_hieu": [
+      {
+        "id": "b1",
+        "ten": "Quai giãn hình chữ U ngược",
+        "nhan_nhan": [
+          "chu_u_nguoc"
+        ],
+        "diem": 1,
+        "vong": [
+          {
+            "x": 380,
+            "y": 560,
+            "r": 120
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "ten": "Manh tràng giãn",
+        "nhan_nhan": [
+          "manh_trang_gian"
+        ],
+        "diem": 0.5,
+        "vong": [
+          {
+            "x": 760,
+            "y": 880,
+            "r": 90
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "ten": "Mực nước–hơi chênh và rộng",
+        "nhan_nhan": [
+          "muc_chenh",
+          "muc_rong"
+        ],
+        "diem": 1,
+        "vong": [
+          {
+            "x": 520,
+            "y": 720,
+            "r": 80
+          }
+        ]
+      },
+      {
+        "id": "b4",
+        "ten": "Ống thông sai vị trí (không điểm, không trừ)",
+        "nhan_nhan": [],
+        "diem": 0,
+        "khong_tru": true,
+        "vong": [
+          {
+            "x": 720,
+            "y": 1120,
+            "r": 60
+          }
+        ]
+      }
+    ]
+  },
+  "c": {
+    "van_de": {
+      "dung": [
+        "gia_tac_dt"
+      ],
+      "gan_dung": {
+        "liet_ruot": 0.5
+      }
+    },
+    "tin_cay": {
+      "dat": [
+        "ro"
+      ]
+    },
+    "chua_tra_loi": {
+      "can_it_nhat_mot": [
+        "quai_kin"
+      ],
+      "khong_duoc_chon": [
+        "khong_co"
+      ]
+    }
+  },
+  "d": {
+    "viec": {
+      "bao_ngoai": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      },
+      "ct_co_cq": {
+        "nhan": "can_lam",
+        "diem": 1,
+        "nhom": "ct"
+      },
+      "ct_khong_cq": {
+        "nhan": "chap_nhan",
+        "diem": 0.5,
+        "nhom": "ct"
+      },
+      "giai_ap": {
+        "nhan": "can_lam",
+        "diem": 0.5
+      },
+      "thut_thao": {
+        "nhan": "can_lam",
+        "diem": 0.5
+      },
+      "uong_cq": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      },
+      "mo_ngay": {
+        "nhan": "co_hai",
+        "diem": -0.5
+      },
+      "cho_ve": {
+        "nhan": "co_hai",
+        "diem": -0.5
+      },
+      "xq_bo_sung": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      },
+      "chinh_ong": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      },
+      "thao_xoan": {
+        "nhan": "co_hai",
+        "diem": -0.5
+      }
+    },
+    "ket_luan": {
+      "mau": "Phim gợi ý liệt ruột hoặc giả tắc đại tràng; cần theo dõi. Bộ kiểm giả để thử app, không phải kết luận lâm sàng.",
+      "tieu_chi_van_de": "Giả tắc đại tràng",
+      "tieu_chi_viec": "Nhịn ăn, giải áp qua ống thông và theo dõi; báo bác sĩ ngoại khoa xem"
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "ma_bo": "CP2",
+  "cau": [
+    {
+      "id": "f1",
+      "cau_dan": "[GIẢ] Câu 1 của bộ CP2: nhận định nào đúng nhất trên phim giả này?",
+      "phim": {
+        "tep": "0f71a28572edbb35.png",
+        "rong": 420,
+        "cao": 440
+      },
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của câu f1 (CP2)"
+        ],
+        [
+          "p2",
+          "Phương án giả B của câu f1 (CP2)"
+        ],
+        [
+          "p3",
+          "Phương án giả C của câu f1 (CP2)"
+        ],
+        [
+          "p4",
+          "Phương án giả D của câu f1 (CP2)"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "f2",
+      "cau_dan": "[GIẢ] Câu 2 của bộ CP2: nhận định nào đúng nhất trên phim giả này?",
+      "phim": {
+        "tep": "ac68bd27b06ee52b.png",
+        "rong": 430,
+        "cao": 440
+      },
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của câu f2 (CP2)"
+        ],
+        [
+          "p2",
+          "Phương án giả B của câu f2 (CP2)"
+        ],
+        [
+          "p3",
+          "Phương án giả C của câu f2 (CP2)"
+        ],
+        [
+          "p4",
+          "Phương án giả D của câu f2 (CP2)"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "f3",
+      "cau_dan": "[GIẢ] Câu 3 của bộ CP2: nhận định nào đúng nhất trên phim giả này?",
+      "phim": {
+        "tep": "68bebdb4ad4681a6.png",
+        "rong": 440,
+        "cao": 440
+      },
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của câu f3 (CP2)"
+        ],
+        [
+          "p2",
+          "Phương án giả B của câu f3 (CP2)"
+        ],
+        [
+          "p3",
+          "Phương án giả C của câu f3 (CP2)"
+        ],
+        [
+          "p4",
+          "Phương án giả D của câu f3 (CP2)"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "f4",
+      "cau_dan": "[GIẢ] Câu 4 của bộ CP2: nhận định nào đúng nhất trên phim giả này?",
+      "phim": {
+        "tep": "f67b421ed22acab9.png",
+        "rong": 450,
+        "cao": 440
+      },
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của câu f4 (CP2)"
+        ],
+        [
+          "p2",
+          "Phương án giả B của câu f4 (CP2)"
+        ],
+        [
+          "p3",
+          "Phương án giả C của câu f4 (CP2)"
+        ],
+        [
+          "p4",
+          "Phương án giả D của câu f4 (CP2)"
+        ]
+      ],
+      "giu_thu_tu": false
+    },
+    {
+      "id": "f5",
+      "cau_dan": "[GIẢ] Câu 5 của bộ CP2: nhận định nào đúng nhất trên phim giả này?",
+      "phim": {
+        "tep": "bb5020cb184eaded.png",
+        "rong": 460,
+        "cao": 440
+      },
+      "phuong_an": [
+        [
+          "p1",
+          "Phương án giả A của câu f5 (CP2)"
+        ],
+        [
+          "p2",
+          "Phương án giả B của câu f5 (CP2)"
+        ],
+        [
+          "p3",
+          "Phương án giả C của câu f5 (CP2)"
+        ],
+        [
+          "p4",
+          "Phương án giả D của câu f5 (CP2)"
+        ]
+      ],
+      "giu_thu_tu": false
+    }
+  ]
+}

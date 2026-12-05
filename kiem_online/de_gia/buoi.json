@@ -1,0 +1,88 @@
+{
+  "ma_buoi": "XQ2627-GIA",
+  "ngay": "2026-12-26",
+  "giay_lam": 600,
+  "an_han_giay": 30,
+  "may_thi": 25,
+  "may_du_phong": [
+    "26",
+    "27"
+  ],
+  "dot": [
+    {
+      "so": 1,
+      "nhom": 1,
+      "de": "TH1",
+      "gio": "07:30",
+      "lt": "LT1",
+      "cau": "CP1"
+    },
+    {
+      "so": 2,
+      "nhom": 2,
+      "de": "TH1",
+      "gio": "07:55",
+      "lt": "LT1",
+      "cau": "CP1"
+    },
+    {
+      "so": 3,
+      "nhom": 3,
+      "de": "TH2",
+      "gio": "08:20",
+      "cau": "CP2"
+    },
+    {
+      "so": 4,
+      "nhom": 4,
+      "de": "TH2",
+      "gio": "08:45",
+      "cau": "CP2"
+    },
+    {
+      "so": 5,
+      "nhom": 5,
+      "de": "TH3",
+      "gio": "09:10",
+      "cau": "CP3"
+    },
+    {
+      "so": 6,
+      "nhom": 6,
+      "de": "TH3",
+      "gio": "09:35",
+      "cau": "CP3"
+    },
+    {
+      "so": 7,
+      "nhom": 7,
+      "de": "TH4",
+      "gio": "10:00",
+      "cau": "CP4"
+    },
+    {
+      "so": 8,
+      "nhom": 8,
+      "de": "TH4",
+      "gio": "10:25",
+      "cau": "CP4"
+    },
+    {
+      "so": 9,
+      "ten": "Đợt bù",
+      "nhom": null,
+      "de": "TH4D",
+      "gio": "10:50",
+      "cau": "CP4"
+    }
+  ],
+  "giay_lt": 960,
+  "diem_lt": {
+    "moi_cau": 0.5
+  },
+  "giay_phan_2": 480,
+  "diem": {
+    "he_so_4_tang": 0.7,
+    "moi_cau_phim": 0.6
+  }
+}

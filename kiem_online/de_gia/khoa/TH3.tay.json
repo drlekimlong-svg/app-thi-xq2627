@@ -1,0 +1,86 @@
+{
+ "ma_de": "TH3",
+ "the": "",
+ "ca": "chinh",
+ "phien_ban": 0,
+ "nguoi_soan": [],
+ "trang_thai": "nhap",
+ "a": {
+  "o": {
+   "a1": {
+    "dat": [
+     "dung"
+    ]
+   },
+   "a2": {
+    "khong_cham": true
+   },
+   "a3": {
+    "dat": []
+   },
+   "a4": {
+    "dat": []
+   },
+   "a5": {
+    "dat": []
+   },
+   "a6": {
+    "dat": []
+   },
+   "a7": {
+    "dat": []
+   },
+   "a8": {
+    "dat": []
+   },
+   "a9": {
+    "dat": []
+   },
+   "a10": {
+    "dat": []
+   }
+  }
+ },
+ "b": {
+  "tru_moi_dau": 0.25,
+  "tru_toi_da": 0.75,
+  "dau_hieu": [
+   {
+    "id": "b1",
+    "ten": "Dấu hiệu mới",
+    "nhan_nhan": [
+     "nep_van"
+    ],
+    "diem": 0.5,
+    "vong": []
+   }
+  ]
+ },
+ "c": {
+  "van_de": {
+   "dung": [
+    "tac_non"
+   ],
+   "gan_dung": {}
+  },
+  "tin_cay": {
+   "dat": []
+  },
+  "chua_tra_loi": {
+   "can_it_nhat_mot": [],
+   "khong_duoc_chon": []
+  }
+ },
+ "d": {
+  "viec": {
+   "ct_co_cq": {
+    "nhan": "can_lam"
+   }
+  },
+  "ket_luan": {
+   "mau": "",
+   "tieu_chi_van_de": "",
+   "tieu_chi_viec": ""
+  }
+ }
+}

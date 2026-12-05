@@ -1,0 +1,205 @@
+{
+  "ma_de": "TH1",
+  "the": "G01",
+  "ca": "chinh",
+  "phien_ban": 1,
+  "nguoi_soan": [
+    "bo_kiem"
+  ],
+  "trang_thai": "nhap",
+  "a": {
+    "o": {
+      "a1": {
+        "dat": [
+          "nam"
+        ]
+      },
+      "a2": {
+        "dat": [
+          "khong"
+        ]
+      },
+      "a3": {
+        "dat": [
+          "dai_trang"
+        ]
+      },
+      "a4": {
+        "dat": [
+          "6_9"
+        ]
+      },
+      "a5": {
+        "dat": [
+          "khong_co"
+        ]
+      },
+      "a6": {
+        "dat": [
+          "khong_danh_gia"
+        ]
+      },
+      "a7": {
+        "dat": [
+          "khong_loai_tru"
+        ]
+      },
+      "a8": {
+        "dat": [
+          "khong"
+        ]
+      },
+      "a9": {
+        "khong_cham": true
+      },
+      "a10": {
+        "dat": [
+          "khong_thay"
+        ]
+      }
+    }
+  },
+  "b": {
+    "tru_moi_dau": 0.25,
+    "tru_toi_da": 0.75,
+    "dau_hieu": [
+      {
+        "id": "b1",
+        "ten": "Ngấn haustra",
+        "nhan_nhan": [
+          "haustra"
+        ],
+        "diem": 1,
+        "vong": [
+          {
+            "x": 430,
+            "y": 520,
+            "r": 110
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "ten": "Đại tràng, trực tràng không có hơi",
+        "nhan_nhan": [
+          "dt_khong_hoi"
+        ],
+        "diem": 0.75,
+        "vong": [
+          {
+            "x": 360,
+            "y": 960,
+            "r": 100
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "ten": "Manh tràng giãn",
+        "nhan_nhan": [
+          "manh_trang_gian"
+        ],
+        "diem": 0.75,
+        "vong": [
+          {
+            "x": 720,
+            "y": 820,
+            "r": 80
+          }
+        ]
+      },
+      {
+        "id": "b4",
+        "ten": "Vôi hóa (không điểm, không trừ)",
+        "nhan_nhan": [],
+        "diem": 0,
+        "khong_tru": true,
+        "vong": [
+          {
+            "x": 150,
+            "y": 1100,
+            "r": 50
+          }
+        ]
+      }
+    ]
+  },
+  "c": {
+    "van_de": {
+      "dung": [
+        "tac_dt"
+      ],
+      "gan_dung": {
+        "tac_chua_xd": 0.5
+      }
+    },
+    "tin_cay": {
+      "dat": [
+        "can_xac_nhan"
+      ]
+    },
+    "chua_tra_loi": {
+      "can_it_nhat_mot": [
+        "nguyen_nhan"
+      ],
+      "khong_duoc_chon": [
+        "khong_co"
+      ]
+    }
+  },
+  "d": {
+    "viec": {
+      "bao_ngoai": {
+        "nhan": "can_lam",
+        "diem": 0.5
+      },
+      "ct_co_cq": {
+        "nhan": "can_lam",
+        "diem": 1,
+        "nhom": "ct"
+      },
+      "ct_khong_cq": {
+        "nhan": "chap_nhan",
+        "diem": 0.5,
+        "nhom": "ct"
+      },
+      "giai_ap": {
+        "nhan": "can_lam",
+        "diem": 0.5
+      },
+      "thut_thao": {
+        "nhan": "can_lam",
+        "diem": 0.5
+      },
+      "uong_cq": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      },
+      "mo_ngay": {
+        "nhan": "co_hai",
+        "diem": -0.5
+      },
+      "cho_ve": {
+        "nhan": "co_hai",
+        "diem": -0.5
+      },
+      "xq_bo_sung": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      },
+      "chinh_ong": {
+        "nhan": "chap_nhan",
+        "diem": 0
+      },
+      "thao_xoan": {
+        "nhan": "co_hai",
+        "diem": -0.5
+      }
+    },
+    "ket_luan": {
+      "mau": "Phim gợi ý tắc đại tràng cơ học; đề nghị CT bụng có cản quang và báo bác sĩ ngoại khoa. Bộ kiểm giả để thử app, không phải kết luận lâm sàng.",
+      "tieu_chi_van_de": "Tắc đại tràng cơ học",
+      "tieu_chi_viec": "CT bụng có cản quang tĩnh mạch hoặc báo bác sĩ ngoại khoa xem"
+    }
+  }
+}
