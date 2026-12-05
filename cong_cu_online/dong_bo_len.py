@@ -37,14 +37,15 @@ def _rut(*ds):
     return ra
 
 
-def dung_goi(thu_muc_de):
-    """Trả (gói cc_nap, {tên phim: đường dẫn}, lỗi đầy đủ [{tep, truong, ly_do}])."""
+def dung_goi(thu_muc_de, ma_buoi=None):
+    """Trả (gói cc_nap, {tên phim: đường dẫn}, lỗi đầy đủ [{tep, truong, ly_do}]).
+    ma_buoi: thay mã buổi của buoi.json (lam_moi_thu.py dùng để máy thi còn bài tạm buổi cũ tự xóa)."""
     t = Path(thu_muc_de)
     bo, cau, lt = nap_de.Bo(t), phan2.nap_bo_cau(t), phan2.nap_bo_lt(t)
     b = bo.buoi
     if not b.get("ma_buoi"):
         raise SystemExit("buoi.json thiếu ma_buoi hoặc không đọc được: " + "; ".join(x["ly_do"] for x in bo.loi_chung[:2]))
-    ma_buoi = b["ma_buoi"]
+    ma_buoi = ma_buoi or b["ma_buoi"]
     chung = bo.loi_chung + bo.loi_ts + cau["loi_chung"] + lt["loi_chung"]
     dots = [d for d in b.get("dot", []) if isinstance(d, dict)]
     phim = {}   # tên -> đường dẫn
@@ -165,8 +166,8 @@ def _ok(ten, kq):
     return nd
 
 
-def chay(du_an, de, chi_kiem=False, pin=False, cho_phep_that=False, da=None, bi_mat=BI_MAT, in_=print):
-    goi, phim, toan_loi = dung_goi(de)
+def chay(du_an, de, chi_kiem=False, pin=False, cho_phep_that=False, da=None, bi_mat=BI_MAT, in_=print, ma_buoi=None):
+    goi, phim, toan_loi = dung_goi(de, ma_buoi)
     tom_tat(goi, phim, toan_loi, in_)
     quet(goi)
     if chi_kiem:

@@ -318,7 +318,9 @@ async function hoi() {
     xuLy(d);
   } catch (e) {
     if (e.ma === 401 && S.token) {   // máy chủ không nhận ra bài (đổi dự án, bài bị xóa): có nội dung làm dở thì giữ, không xóa
-      if (S.p.some(x => x.pb > 0)) veMatPhien(); else { xoaMay(); man = ''; }
+      let doiBuoi = false;   // máy chủ đã sang buổi khác (làm mới sau buổi tập): bài tạm của buổi cũ bỏ đi
+      try { const g = await APP.api('ts_tt', {}, {im: true}); doiBuoi = !!(g.ma_buoi && S.ma_buoi && g.ma_buoi !== S.ma_buoi); } catch (e2) { /* mất mạng: chưa biết, giữ bài */ }
+      if (doiBuoi || !S.p.some(x => x.pb > 0)) { xoaMay(); man = ''; } else veMatPhien();
     } else mat = true;
   }
   renderDai();
