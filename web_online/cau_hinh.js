@@ -11,5 +11,5 @@
   var ten = q.get('du_an') === 'thu' || q.get('du_an') === 'that' ? q.get('du_an') : (CH.that.url ? 'that' : 'thu');
   window.CAU_HINH = Object.assign({ten: ten}, CH[ten]);
   window.GIA_LAP = null;
-  if (q.get('gia_lap') === '1') document.write('<script src="gia_lap.js"><\/script>');
+  if (q.get('gia_lap') === '1') document.write('<script src="gia_lap.js?v=20261205b"><\/script>');
 })();
