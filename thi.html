@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Máy thi thực hành</title>
+<link rel="stylesheet" href="chung.css">
+</head>
+<body>
+<div id="dau-het"><div class="hd" id="dau"><span class="may" id="h-may"></span><b id="h-ten"></b><span class="mut" id="h-ma"></span><span class="sp"></span><div class="step" id="h-buoc" aria-label="Tiến độ bài thi" hidden></div><span id="h-gd"></span><span class="dong-ho-chung" id="dh" role="timer" aria-label="Thời gian còn lại của phần này"></span></div>
+<div id="dai"></div></div>
+<main id="goc"></main>
+<div id="phu-roi"></div><div id="phu-401"></div>
+<script src="cau_hinh.js"></script><script src="chung.js"></script><script src="phim.js"></script><script src="khung_lam.js"></script>
+<script>
+'use strict';
+const {$, esc, hhmmss, mas} = APP;
+const mayTho = new URLSearchParams(location.search).get('may');   // thiếu hoặc sai số máy thì không vào được, không tự nhận máy 01
+const mayHopLe = /^\d{1,2}$/.test(mayTho || '') && +mayTho >= 1;
+const may = mayHopLe ? mayTho.padStart(2, '0') : '??';
+const KEY = 'xq_thi_' + may, KEY_GIU = 'xq_thi_giu_' + (mayTho || '');
+const TEN = ['Lý thuyết', 'Câu tự đọc phim', '5 câu có phim'], ten_l = ['lý thuyết', 'câu tự đọc phim', '5 câu có phim'];
+const phanMoi = () => [0, 1, 2].map(() => ({pb: 0, pb_nhan: 0, tra_loi: null, luc_uoc: null, cuoi_ok: false, nhan_luc: null}));
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { S = {}; }
+if (!S.p) S.p = phanMoi();
+if (!S.den_muon) S.den_muon = [false, false, false];
+const luuMay = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* InPrivate: không lưu được, dựa vào máy chủ */ } };
+const xoaMay = () => { S = {p: phanMoi(), den_muon: [false, false, false]}; G = null; phanHT = null; try { localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ } };
+let G = null, man = '', KL = null, mat = false, tamTk = null, tdoi = 0, phanHT = null, dangTai = false, TAI = null, cuoiThu = [0, 0, 0], lienTuc = 0;
+const cur = [0, 0, 0], guiDang = [false, false, false], timGui = [null, null, null];
+const DAI = {chuyen: '', nhac: '', cur: null};
+$('#h-may').textContent = 'Máy ' + may;
+$('#dau').insertAdjacentHTML('afterbegin', APP.thuongHieu()); $('#h-gd').innerHTML = APP.nutGD();
+/* Bộ sáng/tối: thí sinh chọn thì nhớ theo máy; chưa chọn thì lý thuyết sáng, các phần còn lại tối (như bản 0.3). Vùng phim luôn tối (chung.css). */
+const apGD = () => APP.apGD(man === 'lt' ? 'sang' : 'toi');
+document.addEventListener('click', e => { const b = e.target.closest('[data-gd]'); if (b) { APP.chonGD(b.dataset.gd); apGD(); } });
+APP.tuGiuTu(document.body);
+
+/* ---------- tiện ích ---------- */
+const hanS = k => [S.han0, S.han, S.han2][k];   // mốc hết phần k; S.han là mốc cuối của cả bài
+/* Thứ tự làm: lý thuyết (0), 5 câu có phim (2), câu tự đọc phim (1, luôn cuối). Máy chủ gửi thu_tu; thiếu thì suy từ các mốc. */
+const dsPhan = () => S.thu_tu && S.thu_tu.length ? S.thu_tu : [0, 2, 1].filter(k => k === 0 ? !!S.han0 : k === 2 ? !!S.co_p2 : true);
+const macDinh = k => k === 1 ? KhungLam.trong() : {};
+function dat(m, html, lop = '') {
+  man = m; KL = null; const g = $('#goc'); g.className = lop; g.innerHTML = html;
+  apGD();
+  $('#h-buoc').hidden = !['lt', 'lam', 'p2'].includes(m);
+}
+function veChu(m, tieu, chu, mascot = 'byakko_n', rong = 760) {
+  dat(m, `<div class="mid"><div class="card giua" style="width:min(${rong}px,94vw)"><div style="display:flex;justify-content:center;margin-bottom:16px">${mas(mascot, 150)}</div><h1 class="ttl">${tieu}</h1><p class="sub">${chu}</p></div></div>`);
+}
+function veCho() {
+  phanHT = null; $('#h-ten').textContent = ''; $('#h-ma').textContent = '';
+  dat('cho', `<div class="mid"><div class="card giua" style="width:min(760px,94vw)"><div style="display:flex;justify-content:center;margin-bottom:16px">${mas('byakko_n', 160)}</div>
+    <h1 class="ttl">Chờ đợt tiếp theo</h1><p class="sub">Giám thị sẽ mở đợt. Giao diện này tự chuyển khi đợt mở.</p>
+    <ul class="steps"><li><b>1</b>Mở cửa sổ InPrivate và bấm toàn màn hình.</li><li><b>2</b>Để nguyên cửa sổ này, không đóng.</li><li><b>3</b>Không tắt máy, không rút dây mạng.</li></ul></div></div>`);
+}
+function veVao() {
+  dat('vao', `<div class="mid"><div class="card" style="width:min(900px,94vw);display:grid;grid-template-columns:230px 1fr;gap:40px;align-items:center">
+    <div style="text-align:center">${mas('seiryu_n', 190)}<p class="note" style="margin:14px 0 0">Mã vào đợt do giám thị đọc to hoặc ghi trên bảng.</p></div>
+    <div><h1 class="ttl" style="margin-bottom:12px">Máy ${may} · Vào đợt</h1>
+    <label for="v-ma">Mã học viên</label><input class="inp" id="v-ma" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-top:6px">
+    <label for="v-vao">Mã vào đợt (6 chữ số)</label><input class="inp" id="v-vao" autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]*" spellcheck="false" style="margin-top:6px;letter-spacing:.3em">
+    <p id="v-loi" class="mau-do" role="alert" style="min-height:26px"></p>${APP.nutGui('vao', '', 'Vào đợt')}</div></div></div>`);
+  $('#v-ma').focus();
+  const di = async () => {
+    $('#v-loi').textContent = '';
+    try { const r = await APP.guiCoBao('vao', () => APP.api('ts_vao', {may, ma_hv: $('#v-ma').value.trim(), ma_vao: $('#v-vao').value.trim()})); tamTk = r.token; veXacNhan(r); }
+    catch (e) { $('#v-loi').textContent = e.message; }
+  };
+  $('#goc [data-gui=vao]').onclick = di;
+  $('#v-vao').onkeydown = $('#v-ma').onkeydown = e => { if (e.key === 'Enter') di(); };
+}
+function veXacNhan(r) {
+  dat('xn', `<div class="mid"><div class="card giua" style="width:min(820px,94vw)"><div style="display:flex;justify-content:center;margin-bottom:12px">${mas('kirin_n', 130)}</div>
+    <p class="sub">Xin kiểm tra họ tên của bạn</p><h1 class="ttl" style="font-size:42px;margin:8px 0">${esc(r.ho_ten)}</h1><p class="sub">${esc(r.ma_hv)} · Máy ${may}</p>
+    <p id="x-loi" class="mau-do" role="alert" style="min-height:26px"></p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">${APP.nutGui('xn', '', 'Đúng là tôi', 'style="min-width:230px"')}<button class="nut phu" id="x-sai" type="button" style="min-width:230px">Không phải tôi</button></div>
+    <p class="note" style="margin:18px 0 0">Bấm “Đúng là tôi”, giao diện chuyển sang toàn màn hình. Từ lúc đó, mỗi lần rời màn hình thi đều được ghi lại.</p></div></div>`);
+  $('#x-sai').onclick = async () => { try { await APP.api('ts_xac_nhan', {token: tamTk, dung: false}); } catch (e) { /* bỏ qua */ } veVao(); };
+  $('#goc [data-gui=xn]').onclick = async () => {
+    await vaoToanMH();   // phải nằm ngay trong lần bấm này thì trình duyệt mới cho toàn màn hình
+    try {
+      const k = await APP.guiCoBao('xn', () => APP.api('ts_xac_nhan', {token: tamTk, dung: true}));
+      if (k.trang_thai === 'huy') { veVao(); return; }
+      const mb = S.ma_buoi, tm = S.toanMH; xoaMay(); S.ma_buoi = mb; S.toanMH = tm; Object.assign(S, {token: k.token, ma_hv: r.ma_hv, ho_ten: r.ho_ten, tt: k.trang_thai}); luuMay();
+      man = ''; lienTuc = 0; hoi();
+    } catch (e) { $('#x-loi').textContent = e.message; if (e.ma === 401) setTimeout(veVao, 1500); }
+  };
+}
+
+/* ---------- toàn màn hình, rời màn hình (O0 mục 7) ---------- */
+async function vaoToanMH() {
+  try { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) await Promise.race([el.requestFullscreen(), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* bị chặn: không theo dõi toàn màn hình */ }
+  S.toanMH = !!document.fullscreenElement; luuMay();
+}
+const R = {hid: document.hidden, mf: false, tu: 0, dang: false, ly: ''};
+const roiTong = () => (S.roiTong || 0) + (R.dang ? (Date.now() - R.tu) / 1000 : 0);
+const ra = () => R.hid || R.mf || (S.toanMH && !document.fullscreenElement);
+const guiRoi = loai => { if (S.token) APP.api('ts_su_kien', {token: S.token, loai, ly_do: R.ly, tong_giay_may: Math.round(S.roiTong || 0)}, {im: true}).catch(() => {}); };
+function roiKiem() {
+  const theo = S.token && S.tt === 'dang_lam' && ['lt', 'lam', 'p2'].includes(man), r = ra();
+  if (!theo) { if (R.dang) { S.roiTong = roiTong(); R.dang = false; luuMay(); } $('#phu-roi').innerHTML = ''; return; }
+  if (r && !R.dang) {
+    R.dang = true; R.tu = Date.now(); R.ly = R.hid ? 'an_trang' : R.mf ? 'mat_focus' : 'thoat_toan_man_hinh'; S.roiLan = (S.roiLan || 0) + 1; luuMay(); guiRoi('roi');
+    $('#phu-roi').innerHTML = `<div class="dim" role="alertdialog" aria-label="Bạn vừa rời màn hình thi"><div class="nb">${mas('suzaku_h', 80)}<div><h2>Bạn vừa rời màn hình thi</h2>
+      <p>Lần rời đã được ghi lại: <b id="roi-tin"></b>. Giám thị có thể xem. Hãy ở lại giao diện thi cho tới hết giờ.</p><button class="nut" id="roi-ok" type="button">Tôi đã hiểu, làm tiếp</button></div></div></div>`;
+    $('#roi-ok').onclick = async () => { await vaoToanMH(); $('#phu-roi').innerHTML = ''; roiKiem(); }; $('#roi-ok').focus();
+  } else if (!r && R.dang) { S.roiTong = roiTong(); R.dang = false; luuMay(); guiRoi('quay_lai'); }
+  const t = $('#roi-tin'); if (t) t.textContent = `lần ${S.roiLan || 1}, tổng ${Math.round(roiTong())} giây`;
+}
+document.addEventListener('visibilitychange', () => { R.hid = document.hidden; roiKiem(); });
+window.addEventListener('blur', () => { R.mf = true; roiKiem(); });
+window.addEventListener('focus', () => { R.mf = false; roiKiem(); });
+document.addEventListener('fullscreenchange', roiKiem);
+
+/* ---------- tải gói và phim trước khi bắt đầu (ĐT3 14) ---------- */
+function veTai() {
+  dat('tai', `<div class="mid"><div class="card" style="width:min(860px,94vw)"><div style="display:flex;gap:28px;align-items:center">${mas('seiryu_n', 120)}<div style="flex:1"><h1 class="ttl">Đang tải phim</h1><p class="sub" id="t-sub">Giữ nguyên cửa sổ. Phim tải xong sẽ có dấu Xong.</p></div></div>
+    <div style="margin-top:22px"><div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px"><span id="t-so">Đang chuẩn bị…</span><span id="t-pt"></span></div><div class="bar"><i id="t-bar" style="width:0%"></i></div></div><div class="film6" id="t-ds"></div></div></div>`);
+}
+function capTai(loi) {
+  if (!TAI || man !== 'tai') return;
+  const xong = TAI.st.filter(x => x === 'xong').length, n = TAI.st.length;
+  $('#t-so').textContent = `Đang tải ${xong}/${n} phim`; $('#t-pt').textContent = Math.round(100 * xong / n) + '%'; $('#t-bar').style.width = (100 * xong / n) + '%';
+  $('#t-ds').innerHTML = TAI.st.map((s, i) => `<div class="${s === 'xong' ? '' : s === 'dang' ? 'dang' : 'cho'}"><span>Phim ${i + 1}</span><b>${s === 'xong' ? 'Xong' : s === 'dang' ? 'Đang tải' : 'Chờ'}</b></div>`).join('');
+  if (loi) $('#t-sub').textContent = loi;
+}
+function veSanSang() {
+  const n = TAI ? TAI.st.length : 0;
+  dat('ss', `<div class="mid"><div class="card" style="width:min(860px,94vw)"><div style="display:flex;gap:28px;align-items:center">${mas('genbu_n', 120)}<div style="flex:1"><h1 class="ttl">Đã sẵn sàng</h1><p class="sub">Chờ hiệu lệnh bắt đầu. Đừng đóng cửa sổ, đừng chạm vào máy.</p></div></div>
+    <div style="margin-top:22px"><div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px"><span>Đã tải ${n}/${n} phim</span><span>100%</span></div><div class="bar"><i style="width:100%"></i></div></div></div></div>`);
+}
+const decode = u => new Promise(xong => { const im = new Image(); im.onload = im.onerror = () => xong(); im.src = u; if (im.decode) im.decode().then(xong, xong); });
+async function taiPhim(cau) {
+  for (let lan = 0; ; lan++) {
+    try { const bl = await APP.tsPhim(S.token, cau); const u = URL.createObjectURL(bl); await decode(u); return u; }
+    catch (e) { if (e.ma === 401 || e.ma === 423 || e.ma === 404 || lan >= 4) throw e; await new Promise(r => setTimeout(r, 1500 * (lan + 1))); }
+  }
+}
+async function taiGoi() {
+  if (dangTai) return; dangTai = true;
+  try {
+    veTai();
+    const r = await APP.api('ts_goi', {token: S.token});
+    const ds = r.phim || [''], g = {de: r.de, de2: r.de2, lt: r.lt, url: {}, sanSang: false}; TAI = {st: ds.map(() => 'cho')}; capTai();
+    await Promise.all(ds.map(async (cau, i) => { TAI.st[i] = 'dang'; capTai(); g.url[cau] = await taiPhim(cau); TAI.st[i] = 'xong'; capTai(); }));
+    await APP.api('ts_san_sang', {token: S.token, so_phim: ds.length}, {im: true});
+    g.sanSang = true; G = g; mat = false;
+    if (S.tt === 'da_vao') veSanSang();
+  } catch (e) {
+    G = null; if (e.ma === 401) { dangTai = false; veMatPhien(); return; }
+    capTai('Chưa tải được: ' + e.message + ' Máy tự thử lại sau 3 giây.'); setTimeout(() => { dangTai = false; if (!G && S.token) taiGoi(); }, 3000); return;
+  }
+  dangTai = false;
+}
+
+/* ---------- thanh bước, dải báo, đồng hồ ---------- */
+function capBuoc(k) {
+  const ds = dsPhan(), i = ds.indexOf(k); if (i < 0) return;
+  $('#h-buoc').innerHTML = ds.map((p, j) => `${j ? '<i>→</i>' : ''}<span class="${j === i ? 'on' : j < i ? 'xong' : ''}"${j === i ? ' aria-current="step"' : ''}>${j === i ? `Phần ${i + 1}/${ds.length} · ` : ''}${TEN[p]}</span>`).join('');
+  const tiep = ds[i + 1];
+  DAI.nhac = `<div class="nhac" style="margin:0;border-radius:0;min-height:40px;padding:6px 20px"><b>Phần ${i + 1}/${ds.length} · ${TEN[k]}</b> ${tiep !== undefined ? `Hết giờ tự chuyển sang ${ten_l[tiep]}, không quay lại được.` : 'Hết giờ bài tự gửi.'}</div>`;
+}
+function baoChuyen(k) {
+  const ds = dsPhan(), i = ds.indexOf(k);
+  DAI.chuyen = `<div class="dai c" style="--c:#D4513A" role="status">${mas('suzaku_n', 48)}<div><b>Đã sang phần ${i + 1}/${ds.length} · ${TEN[k]}</b><span>Phần trước đã khóa và được gửi đi. Không quay lại được.</span></div></div>`;
+  setTimeout(() => { DAI.chuyen = ''; renderDai(); }, 6000);
+}
+function renderDai() {
+  const lam = ['lt', 'lam', 'p2'].includes(man) && S.tt === 'dang_lam', k = phanHT, con = lam && typeof k === 'number' ? hanS(k) - APP.bayGio() : null;
+  const chua = S.token && S.p.some(x => (x.pb_nhan || 0) < (x.pb || 0)) && Date.now() - tdoi > 15000;
+  let h = '';
+  if (mat || chua) h += `<div class="dai" role="alert">${mas('genbu_h', 48)}<div><b>Đang lưu trên máy này, chưa gửi được lên máy chủ.</b><span>Cứ làm tiếp, đừng đóng cửa sổ. Có mạng lại bài tự gửi; quá 2 phút chưa có mạng thì gọi giám thị.</span></div></div>`;
+  h += DAI.chuyen;
+  if (con !== null && con > 0 && con <= 60) h += `<div class="dai c" style="--c:#DB739F" role="status">${mas('kirin_h', 48)}<div><b>Còn 1 phút</b><span>${dsPhan().slice(-1)[0] === k ? 'Bài tự gửi khi hết giờ.' : 'Phần này tự khóa và tự chuyển phần khi hết giờ.'} Chọn xong tự lưu, không cần bấm gì thêm.</span></div></div>`;
+  if (lam) h += DAI.nhac;
+  if (h !== DAI.cur) { DAI.cur = h; $('#dai').innerHTML = h; }
+}
+const capDai = renderDai;
+
+/* ---------- vào từng phần ---------- */
+function veLamPhan(k, chuyen) {
+  if (k === 1 && !G.de) { veChu('het1', 'Phần này đã hết giờ', 'Máy chủ không còn phát phần này. Gọi giám thị.', 'kois_h'); return; }
+  if (k === 0) veLT(); else if (k === 1) vaoLam(); else veP2();
+  capBuoc(k); if (chuyen) baoChuyen(k); renderDai();
+}
+function vaoLam() {
+  dat('lam', '<div id="kl-host" style="height:100%"></div>', 'lam'); const g = $('#kl-host');   // host riêng: khung_lam gắn sự kiện vào host, không gắn vào #goc dùng chung
+  KL = KhungLam.tao(g, {de: G.de, src: G.url[''], khoiDau: S.p[1].tra_loi, onDoi: tl => {
+    if (APP.bayGio() > S.han) return;
+    const p = S.p[1]; p.tra_loi = tl; p.pb++; p.luc_uoc = APP.bayGio(); tdoi = Date.now(); luuMay(); hen(1);
+  }});
+  $('#h-ten').textContent = S.ho_ten; $('#h-ma').textContent = S.ma_hv;
+}
+/* Trắc nghiệm một câu mỗi lần: k = 0 (lý thuyết, nền sáng) hay 2 (5 câu có phim). */
+const dsCau = k => k === 0 ? G.lt.cau : G.de2.cau;
+function veLT() { dat('lt', '<div class="lt"><aside class="lt-bang" id="q-bang" aria-label="Bảng câu hỏi"></aside><section class="lt-cau" id="q-bai"></section></div>'); quizBai(0); }
+function veP2() {
+  dat('p2', '<div class="c5"><div class="cot-phim" id="q-phim"></div><div class="cr" id="q-bai"></div></div>', 'lam'); quizPhim(); quizBai(2);
+}
+function quizPhim() {
+  const c = dsCau(2)[cur[2]]; $('#q-phim').innerHTML = '<div class="ph-host"></div>';   // host mới mỗi câu để không dồn sự kiện của bộ xem phim cũ
+  Phim.tao($('#q-phim .ph-host'), {rong: c.rong, cao: c.cao, src: G.url[c.id], chiXem: true});
+}
+function quizBai(k) {
+  const ds = dsCau(k), n = ds.length, i = Math.min(cur[k], n - 1), c = ds[i], tl = S.p[k].tra_loi || {}, chon = ds.filter(x => tl[x.id]).length;
+  $('#q-bai').innerHTML = `<div class="stem"><small>${k === 0 ? 'Câu lý thuyết' : 'Câu có phim'} ${i + 1}/${n}</small>${esc(c.cau_dan)}</div>
+    <div class="opts" role="group" aria-label="Phương án">${c.phuong_an.map(([id, t], j) => `<button type="button" class="op${tl[c.id] === id ? ' on' : ''}" data-p="${id}" aria-pressed="${tl[c.id] === id}"><b>${'ABCDEF'[j]}</b>${esc(t)}</button>`).join('')}</div>
+    <div class="ft">${k === 0 ? '' : `<div class="nums" role="group" aria-label="Số câu">${ds.map((x, j) => `<button type="button" data-c="${j}" class="${tl[x.id] ? 'on' : ''}${j === i ? ' cur' : ''}" aria-label="Câu ${j + 1}${tl[x.id] ? ', đã chọn' : ''}"${j === i ? ' aria-current="true"' : ''}>${j + 1}</button>`).join('')}</div>`}
+      <div class="nav"><button class="nut phu nho" type="button" data-nav="-1"${i === 0 ? ' disabled' : ''}>‹ Câu trước</button><span class="mut" style="min-width:150px;text-align:center">Đã chọn ${chon}/${n} câu</span><button class="nut nho" type="button" data-nav="1"${i === n - 1 ? ' disabled' : ''}>Câu sau ›</button></div></div>`;
+  if (k === 0) quizBang(ds, i, tl, chon);
+}
+/* Bảng 20 câu của phần lý thuyết: số câu và chữ đã chọn ("1 · B", "2 · —"), bấm để nhảy tới câu. */
+function quizBang(ds, i, tl, chon) {
+  $('#q-bang').innerHTML = `<h2>Bảng câu hỏi <small>đã chọn ${chon}/${ds.length}</small></h2><div class="bg-luoi">${ds.map((x, j) => {
+    const id = tl[x.id], ch = id ? 'ABCDEF'[x.phuong_an.findIndex(a => a[0] === id)] : '—';
+    return `<button type="button" data-c="${j}" class="bg-o${id ? ' on' : ''}${j === i ? ' cur' : ''}" aria-label="Câu ${j + 1}, ${id ? 'đã chọn ' + ch : 'chưa chọn'}"${j === i ? ' aria-current="true"' : ''}><span class="so">${j + 1}</span><span class="so">·</span><span class="ch">${ch}</span></button>`;
+  }).join('')}</div><p class="bg-ghi">Bấm một ô để nhảy tới câu đó. Ô viền vàng là câu đang mở.</p>`;
+}
+$('#goc').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || !['lt', 'p2'].includes(man)) return;
+  const k = man === 'lt' ? 0 : 2, ds = dsCau(k), D = t.dataset;
+  if (D.p !== undefined) {
+    if (APP.bayGio() > hanS(k)) return;
+    const c = ds[cur[k]], p = S.p[k], tl = Object.assign({}, p.tra_loi);
+    if (tl[c.id] === D.p) delete tl[c.id]; else tl[c.id] = D.p;   // chạm lại phương án đã chọn thì bỏ chọn
+    p.tra_loi = tl; p.pb++; p.luc_uoc = APP.bayGio(); tdoi = Date.now(); luuMay(); hen(k); quizBai(k);
+  } else if (D.c !== undefined || D.nav !== undefined) {
+    cur[k] = D.c !== undefined ? +D.c : Math.max(0, Math.min(ds.length - 1, cur[k] + +D.nav)); quizBai(k); if (k === 2) quizPhim();
+  }
+});
+
+/* ---------- lưu tạm, gửi ---------- */
+const hen = k => { clearTimeout(timGui[k]); timGui[k] = setTimeout(() => gui(k, false), 2000); };
+async function gui(k, cuoi) {
+  const p = S.p[k]; if (!S.token || guiDang[k]) return;
+  if (!cuoi && p.pb_nhan >= p.pb) return;
+  if (!p.pb) { if (!cuoi) return; p.pb = 1; p.tra_loi = macDinh(k); p.luc_uoc = APP.bayGio(); }
+  guiDang[k] = true; const pb = p.pb;
+  try {
+    const r = await APP.api('ts_luu', {token: S.token, phan: k, pb, tra_loi: p.tra_loi || macDinh(k), luc_uoc: p.luc_uoc, cuoi: !!cuoi}, {im: true});
+    p.pb_nhan = Math.max(p.pb_nhan || 0, r.pb_nhan); p.nhan_luc = r.nhan_luc; if (cuoi && pb === p.pb) p.cuoi_ok = true; luuMay(); mat = false;
+  } catch (e) {
+    if (e.ma === 409 && e.du && e.du.den_muon) { S.den_muon[k] = true; luuMay(); }
+    else if (e.ma === 410) ngat(e.message);
+    else if (e.ma === 400) console.error('Bản lưu bị từ chối:', e.message);
+    else if (e.ma === 423) { /* phần chưa mở: gửi lại sau */ }
+    else mat = true;
+  } finally { guiDang[k] = false; renderDai(); }
+}
+setInterval(() => { if (S.token) [0, 1, 2].forEach(k => { if ((S.p[k].pb_nhan || 0) < (S.p[k].pb || 0)) gui(k, false); }); }, 10000);
+function chotPhan(k) {   // phần k hết giờ: khóa, ghi bản cuối, gửi
+  const p = S.p[k];
+  if (k === 1 && KL) { const tl = KL.lay(); if (JSON.stringify(tl) !== JSON.stringify(p.tra_loi)) { p.tra_loi = tl; p.pb++; p.luc_uoc = hanS(1) - 0.001; } KL.khoa(true); }
+  luuMay(); cuoiThu[k] = Date.now(); gui(k, true);
+}
+function capPhan() {
+  if (!S.token || S.tt !== 'dang_lam' || !G || !S.han) return;
+  const g = APP.bayGio(), p = dsPhan().find(k => g < hanS(k)) ?? 'het';   // phần đầu tiên trong thứ tự chưa quá mốc của nó
+  if (p === phanHT) return;
+  const truoc = phanHT; phanHT = p;
+  if (typeof truoc === 'number') chotPhan(truoc);
+  if (p === 'het') { veKetThuc(); renderDai(); } else veLamPhan(p, truoc !== null);
+}
+
+/* ---------- các giao diện báo ---------- */
+function ngat(chu) {
+  xoaMay(); veChu('ngat', 'Bài đã chuyển sang máy khác', esc(chu) + '<br>Giao diện này sẽ trở về trạng thái chờ.', 'byakko_h');
+  $('#h-ten').textContent = ''; $('#h-ma').textContent = ''; setTimeout(() => { man = ''; lap1(); }, 8000);
+}
+function xuatBai() {
+  const q = k => S.p[k].pb ? {pb: S.p[k].pb, tra_loi: S.p[k].tra_loi, luc_uoc: S.p[k].luc_uoc} : undefined;
+  const nd = JSON.stringify({token: S.token, ma_hv: S.ma_hv, may, ...(q(1) || {pb: 0, tra_loi: null, luc_uoc: null}), lt: q(0), p2: q(2)}, null, 1);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([nd], {type: 'application/json'}));
+  a.download = `bai_may${may}_${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.json`;
+  document.body.append(a); a.click(); a.remove();
+}
+function veMatPhien() {
+  $('#phu-401').innerHTML = `<div class="dim" role="alertdialog" aria-label="Máy chủ không nhận ra bài này"><div class="nb" style="max-width:860px">${mas('kois_h', 80)}<div><h2>Máy chủ không nhận ra bài này</h2>
+    <p>Bài của bạn vẫn còn trên máy này. Gọi giám thị, <b>đừng tắt máy</b>. Nếu giám thị bảo vào lại: bấm “Vào lại”, nhập lại mã, bản đang làm sẽ được đưa vào bài mới.</p>
+    <div class="ngang"><button class="nut vang" id="k-xuat" type="button">Xuất bài trên máy này</button><button class="nut phu" id="k-lai-vao" type="button">Vào lại (giữ bản trên máy)</button></div></div></div></div>`;
+  $('#k-xuat').onclick = xuatBai; $('#k-xuat').focus();
+  $('#k-lai-vao').onclick = () => {   // cất bản đang làm sang khóa khác, về nhập mã
+    try { localStorage.setItem(KEY_GIU, JSON.stringify({ma_hv: S.ma_hv, p: S.p.map(x => ({pb: x.pb, tra_loi: x.tra_loi}))})); } catch (e) { /* bỏ qua */ }
+    $('#phu-401').innerHTML = ''; xoaMay(); man = ''; lap1();
+  };
+}
+const chuCai = (c, id) => { const j = c.phuong_an.findIndex(x => x[0] === id); return j < 0 ? 'Chưa chọn' : 'ABCDEF'[j]; };
+function xemLaiCuoi() {
+  const ds = dsPhan(), k = ds[ds.length - 1], p = S.p[k];
+  if (!G) return `<h4>Chỉ để xem lại</h4><p class="nho">Giao diện đã được tải lại nên không còn nội dung câu để hiện lại. Bài của bạn đã được lưu.</p>`;
+  if (k === 2) return `<h4>${TEN[2]} · lựa chọn của bạn (chỉ để xem lại)</h4><div class="rv">${G.de2.cau.map((c, i) => `<span>Câu ${i + 1} <b>${chuCai(c, (p.tra_loi || {})[c.id])}</b></span>`).join('')}</div>`;
+  return `<h4>${TEN[1]} · lựa chọn của bạn (chỉ để xem lại)</h4>` + KhungLam.xemLai(G.de.chung, p.tra_loi);
+}
+function veKetThuc() {
+  if (man !== 'ket') {
+    dat('ket', `<div class="kq"><div class="top">${mas('kois_n', 150)}<div><h1 class="ttl" id="k-tieu" style="font-size:36px"></h1><p class="sub" id="k-chu"></p><div id="k-nut" style="margin-top:12px"></div></div></div><div class="blk" id="k-lai">${xemLaiCuoi()}</div></div>`);
+    $('#h-buoc').hidden = true;
+  }
+  const ds = dsPhan(), xong = ds.every(k => (S.p[k].pb_nhan || 0) >= (S.p[k].pb || 0) && S.p[k].cuoi_ok), nhan = Math.max(0, ...ds.map(k => S.p[k].nhan_luc || 0));
+  $('#k-tieu').textContent = xong ? `Bài của bạn đã được nhận lúc ${hhmmss(nhan)}` : 'Đang gửi bài…';
+  $('#k-chu').textContent = S.den_muon.some(Boolean) ? 'Bài đã gửi sau giờ, chờ Ban tổ chức duyệt. Gọi giám thị.' : xong ? 'Đã hết giờ. Bạn không cần làm gì thêm. Ngồi yên chờ giám thị hướng dẫn.' : 'Đang gửi bài… đừng tắt máy.';
+  const mo = (APP.bayGio() - (S.han || 0)) > 60 && !xong;
+  const nut = $('#k-nut'), co = !!nut.firstChild;
+  if (mo && !co) { nut.innerHTML = '<button class="nut vang" id="k-xuat" type="button">Xuất bài trên máy này</button><p class="nho">Mạng chưa gửi được. Bấm nút này, rồi gọi giám thị.</p>'; $('#k-xuat').onclick = xuatBai; }
+  if (!mo && co) nut.innerHTML = '';
+}
+
+/* ---------- vòng hỏi trạng thái ---------- */
+async function hoi() {
+  const t0 = Date.now();
+  try {
+    const d = await APP.api('ts_tt', S.token ? {token: S.token, pb: S.p[1].pb || 0, pb2: S.p[2].pb || 0, pb0: S.p[0].pb || 0} : {}, {im: true});
+    APP.ghiGio(d.gio, t0, Date.now()); mat = false; $('#phu-401').innerHTML = '';
+    if (d.ma_buoi && S.ma_buoi && S.ma_buoi !== d.ma_buoi) xoaMay();
+    if (d.ma_buoi) S.ma_buoi = d.ma_buoi;
+    xuLy(d);
+  } catch (e) {
+    if (e.ma === 401 && S.token) {   // máy chủ không nhận ra bài (đổi dự án, bài bị xóa): có nội dung làm dở thì giữ, không xóa
+      if (S.p.some(x => x.pb > 0)) veMatPhien(); else { xoaMay(); man = ''; }
+    } else mat = true;
+  }
+  renderDai();
+}
+function apKhoiPhuc(kp) {
+  if (!kp) return;
+  [[1, {pb: kp.pb, tra_loi: kp.tra_loi}], [2, kp.p2], [0, kp.lt]].forEach(([k, x]) => {
+    if (!x || !(x.pb > (S.p[k].pb || 0))) return;
+    S.p[k].pb = x.pb; S.p[k].tra_loi = x.tra_loi;
+    if (k === 1 && KL) KL.dat(x.tra_loi); else if (k === 0 && man === 'lt') quizBai(0); else if (k === 2 && man === 'p2') quizBai(2);
+  }); luuMay();
+}
+function giuLai() {   // bản đã cất khi bấm "Vào lại": cùng mã thì đưa vào bài mới, thay bản trống
+  try {
+    const giu = JSON.parse(localStorage.getItem(KEY_GIU) || 'null');
+    if (giu && giu.ma_hv === S.ma_hv) { giu.p.forEach((x, k) => { if (x.tra_loi && S.p[k].pb < 1) { S.p[k].tra_loi = x.tra_loi; S.p[k].pb = (x.pb || 0) + 1; S.p[k].luc_uoc = APP.bayGio(); tdoi = Date.now(); hen(k); } }); localStorage.removeItem(KEY_GIU); luuMay(); }
+  } catch (e) { /* bỏ qua */ }
+}
+let daGiu = false;
+function xuLy(d) {
+  if (!S.token) {
+    const mo = d.dot && (d.dot.trang_thai === 'mo_vao' || d.dot.trang_thai === 'dang_lam');
+    if (mo && man !== 'vao' && man !== 'xn') veVao(); else if (!mo && man !== 'cho') veCho();
+    return;
+  }
+  if (d.lenh === 'ngat') { ngat(d.ghi_chu || 'Bài không còn ở máy này'); return; }
+  $('#h-ten').textContent = d.ho_ten || S.ho_ten; $('#h-ma').textContent = d.ma_hv || S.ma_hv;
+  const b = d.bai || {}; S.tt = b.trang_thai;
+  [[0, 'han0'], [1, 'han'], [2, 'han2']].forEach(([k, f]) => { if (b[f] && S[f] && b[f] > S[f] + 1) S.p[k].cuoi_ok = false; });   // giám thị gia hạn: bản cuối cũ không còn là bản cuối
+  ['han0', 'han', 'han2'].forEach(f => { S[f] = b[f] || null; }); S.co_p2 = !!b.co_phan_2; S.thu_tu = Array.isArray(b.thu_tu) ? b.thu_tu : null;
+  S.p[0].pb_nhan = Math.max(S.p[0].pb_nhan || 0, b.pb0_nhan || 0); S.p[1].pb_nhan = Math.max(S.p[1].pb_nhan || 0, b.pb_nhan || 0); S.p[2].pb_nhan = Math.max(S.p[2].pb_nhan || 0, b.pb2_nhan || 0);
+  [b.den_muon0, b.den_muon, b.den_muon2].forEach((v, k) => { if (v) S.den_muon[k] = true; }); luuMay();
+  if (b.trang_thai === 'cho_duyet') { if (man !== 'cd') veChu('cd', 'Chờ giám thị duyệt', 'Bài của bạn đang chờ giám thị cho phép làm tiếp. Giữ nguyên cửa sổ, giơ tay nếu cần.<br><span class="note">Giao diện tự mở lại khi giám thị duyệt.</span>', 'byakko_n'); return; }
+  if (['da_vao', 'dang_lam'].includes(b.trang_thai)) {
+    if (!G) { if (!dangTai) taiGoi(); return; }
+    if (!b.san_sang && !G.baoLai) { G.baoLai = true; APP.api('ts_san_sang', {token: S.token, so_phim: Object.keys(G.url).length}, {im: true}).catch(() => {}); }
+  }
+  if (b.trang_thai === 'da_vao') { if (man !== 'ss' && man !== 'tai') veSanSang(); }
+  else if (b.trang_thai === 'dang_lam') {
+    if (!daGiu) { daGiu = true; giuLai(); }
+    apKhoiPhuc(d.khoi_phuc); capPhan();
+  } else if (b.trang_thai === 'da_khoa') {
+    if (d.lenh === 'xoa_tam' && (d.ep || [0, 1, 2].every(k => (S.p[k].pb_nhan || 0) >= (S.p[k].pb || 0)))) { xoaMay(); veCho(); return; }
+    phanHT = 'het'; if (man !== 'ket') veKetThuc();
+    if ([0, 1, 2].some(k => (S.p[k].pb_nhan || 0) < (S.p[k].pb || 0))) $('#k-chu').textContent = 'Máy còn bài chưa gửi. Gọi giám thị.';
+  }
+}
+async function lap1() { await hoi(); }
+if (mayHopLe) (async function lap() { await hoi(); setTimeout(lap, G && G.sanSang && S.tt === 'da_vao' ? 1000 : 3000); })();   // sau khi báo sẵn sàng thì hỏi mỗi giây
+
+/* ---------- đồng hồ, chuyển phần tự động (không có nút) ---------- */
+setInterval(() => {
+  const el = $('#dh'), k = phanHT;
+  if (S.token && S.tt === 'dang_lam' && typeof k === 'number' && ['lt', 'lam', 'p2'].includes(man)) {
+    const con = hanS(k) - APP.bayGio(); el.textContent = APP.dinh(Math.max(0, con)); el.className = 'dong-ho-chung' + (con <= 0 ? ' het' : con <= 60 ? ' sap' : '');
+  } else { el.textContent = ''; el.className = 'dong-ho-chung'; }
+  capPhan();
+  if (S.token && G) for (const k of dsPhan()) {   // hết hạn mà chưa có bản cuối được nhận: gửi lại
+    if (hanS(k) && APP.bayGio() > hanS(k) && !S.p[k].cuoi_ok && !S.den_muon[k] && Date.now() - cuoiThu[k] > 3000 && (S.tt === 'dang_lam' || S.tt === 'da_khoa')) { cuoiThu[k] = Date.now(); gui(k, true); }
+  }
+  if (man === 'ket') veKetThuc();
+  roiKiem(); renderDai();
+}, 500);
+if (!mayHopLe) $('#goc').innerHTML = '<div class="mid"><div class="card giua" style="width:min(620px,94vw)"><div style="display:flex;justify-content:center;margin-bottom:12px">' + mas('kois_h', 120) + '</div><h1 class="ttl">Máy chưa đặt số máy</h1><p class="sub">Địa chỉ mở trang phải có số máy, ví dụ <code>thi.html?may=07</code>. Gọi giám thị.</p></div></div>';
+else { veCho(); }
+</script></body></html>

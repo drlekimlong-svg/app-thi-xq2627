@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giám thị</title>
+<link rel="stylesheet" href="chung.css"></head>
+<body class="cuon"><main id="goc"></main>
+<script src="cau_hinh.js"></script><script src="chung.js"></script>
+<script>
+'use strict';
+const {$, $$, esc, hhmmss} = APP;
+const TEN_TT = {trong: 'Trống', cho_xac_nhan: 'Chờ xác nhận', da_vao: 'Đã vào', dang_lam: 'Đang làm', da_nhan_cuoi: 'Đã nhận bản cuối', het_gio: 'Hết giờ, chưa có bản cuối', mat_ket_noi: 'Mất kết nối', cho_duyet: 'Chờ duyệt', da_khoa: 'Đã khóa'};
+const TEN_PHAN = {0: 'Lý thuyết', LT: 'Lý thuyết', 1: 'Đọc phim', 2: '5 câu có phim', het: 'Hết giờ'};
+const PHAN_NGAN = {0: 'Lý thuyết', LT: 'Lý thuyết', 1: 'Đọc phim', 2: '5 câu', het: 'Hết giờ'};
+const TEN_YC = {doi_may: 'Đổi máy', khac_nhom: 'Khác nhóm', vao_muon: 'Vào muộn (sau Bắt đầu)'};
+const TEN_DOT = {chua_mo: 'Chưa mở', mo_vao: 'Đang cho vào', dang_lam: 'Đang làm bài', da_khoa: 'Đã khóa'};
+let D = null, lech = 0;
+APP.tuGiuTu(document.body);
+APP.canPin($('#goc'), 'giam_thi', batDau, {tieuDe: 'Giám thị · nhập PIN'});
+
+function batDau() {
+  document.body.classList.add('cuon');
+  $('#goc').innerHTML = `<div class="dau-app">${APP.thuongHieu()}<b style="font-size:19px">Giám thị</b><span id="g-buoi" class="mut"></span><span class="gian"></span><span class="mut" id="g-dk"></span><button class="nut nho phu" id="g-dk-nut" type="button" hidden>Nhận quyền điều khiển</button>
+    <a class="nut nho phu" href="${APP.lienKet('quan_ly.html')}">Quản lý</a><span class="dong-ho-chung" id="g-dh" role="timer" aria-label="Thời gian còn lại của đợt"></span></div>
+    <div class="noi-dung" id="g-khung"></div>`;
+  $('#g-dk-nut').onclick = () => lenh('nhan_dk');
+  tai(); setInterval(tai, 2000); setInterval(donghGio, 500);
+}
+async function tai() {
+  const t0 = Date.now();
+  try { D = await APP.nv('gt_tt', {}, {im: true}); lech = D.gio - (t0 + Date.now()) / 2000; ve(); }
+  catch (e) { if (e.ma === 401 || e.ma === 403) { APP.datTk('giam_thi', ''); APP.datTk('quan_ly', ''); location.reload(); } else APP.bao(e.message, 'loi'); }
+}
+const gio = () => Date.now() / 1000 + lech;
+const han2Dot = h => h && h.han;   // mốc cuối của cả đợt (bản 0.4: han luôn là mốc cuối)
+function donghGio() {
+  const h = D && D.dot_hien, el = $('#g-dh'); if (!el) return;
+  if (!h || h.trang_thai !== 'dang_lam' || !han2Dot(h)) { el.textContent = ''; return; }
+  const con = han2Dot(h) - gio();
+  el.textContent = con > 0 ? APP.dinh(con) : (con > -h.an_han ? 'ân hạn ' + APP.dinh(h.an_han + con) : 'có thể khóa');
+  el.className = 'dong-ho-chung' + (con <= 0 ? ' het' : con <= 60 ? ' sap' : '');
+}
+async function lenh(ten, them = {}) {
+  try { const r = await APP.guiCoBao('gt-' + ten, () => APP.nv('gt_lenh', {lenh: ten, ...them})); tai(); return r; }
+  catch (e) {
+    const du = e.du || {};
+    if (du.can_nhan_dk) { if (await APP.xacNhan('Quyền điều khiển', e.message + '\nNhận quyền điều khiển về máy này?', 'Nhận quyền')) await lenh('nhan_dk'); }
+    else if (du.keo_dai) {
+      const ds = du.keo_dai.map(x => `máy ${x.may} · ${x.ho_ten || x.ma_hv}${(x.han ?? x.han2) ? ' · tới ' + hhmmss(x.han ?? x.han2) : ''}`).join('\n');
+      if (await APP.xacNhan('Khóa đợt, giữ lại bài kéo dài', 'Các bài sau chưa hết giờ, sẽ được giữ lại làm tiếp ở máy dự phòng:\n' + ds + '\nĐợt kế mở vào được ngay. Khóa đợt?', 'Khóa đợt')) return lenh(ten, {...them, xac_nhan_keo_dai: true, xac_nhan: true});
+    } else if (du.chua_san_sang) {
+      if (await APP.xacNhan('Còn máy chưa sẵn sàng', 'Máy ' + du.chua_san_sang.join(', ') + ' chưa báo đã tải xong phim.\nVẫn bấm Bắt đầu? Máy chậm sẽ hiện bài khi tải xong; gia hạn cho người đó nếu cần.', 'Vẫn bắt đầu')) return lenh(ten, {...them, xac_nhan: true});
+    } else if (du.can_xac_nhan) {
+      const chua = du.chua_nhan && du.chua_nhan.length;
+      if (await APP.xacNhan(chua ? 'Còn máy chưa báo nhận bản cuối' : 'Xác nhận', chua ? 'Máy ' + du.chua_nhan.join(', ') + ' chưa báo đã nhận bản cuối của bài.\nMáy đó còn bài chưa gửi thì mất bài. Xuất bài từ máy thi trước khi khóa. Vẫn khóa đợt?' : e.message, chua ? 'Vẫn khóa đợt' : 'Vẫn làm')) return lenh(ten, {...them, xac_nhan: true});
+    }
+    else if (!e.cho) APP.bao(e.message, 'loi');
+    tai();
+  }
+}
+/* Mốc nhóm sau vào phòng: bắt đầu + lý thuyết (nếu bật) + 5 câu có phim + đọc phim + 180 giây (O0 mục 15.3; không bật lý thuyết thì là phút 21). */
+function mocNhomSau(h) { return h && h.bat_dau && h.giay_lam ? h.bat_dau + (h.lt_bat ? h.giay_lt || 0 : 0) + h.giay_lam + (h.giay_phan_2 || 0) + 180 : null; }
+async function giaHan(ten, hoTen, han, bai) {   // han: mốc cuối đang thấy; gửi lại làm han_cu
+  const r = await APP.hoi('Gia hạn ' + ten, [{k: 'phut', nhan: bai ? 'Số phút (1–10)' : 'Số phút (1–30)', kieu: 'number', mac_dinh: 2}, {k: 'ly_do', nhan: 'Lý do (bắt buộc)'}], {ghiChu: `Hạn cuối hiện tại: ${hhmmss(han)}. Gia hạn dời mốc của phần đang làm và các phần sau; phần đã khóa không mở lại.`, ok: 'Gia hạn'});
+  if (!r) return;
+  const moc = mocNhomSau(D.dot_hien), moi = han + (D.dot_hien ? D.dot_hien.an_han : 30) + 60 * r.phut;
+  if (moc && moi > moc && !(await APP.xacNhan('Người này sẽ làm quá phút 21', `Sau gia hạn, ${hoTen} làm tới ${hhmmss(moi)}, quá giờ nhóm sau vào phòng (${hhmmss(moc)}).\nChuyển sang máy dự phòng 26 hoặc 27 trước khi nhóm sau vào (đổi máy). Không chặn: gia hạn rồi đổi máy, hay đổi máy rồi gia hạn đều được.`, 'Vẫn gia hạn'))) return;
+  const kq = await lenh(bai ? 'gia_han' : 'gia_han_dot', bai ? {bai, han_cu: han, ...r} : {dot: D.dot_hien.so, han_cu: han, ...r});
+  if (kq && kq.qua_phut_21) APP.bao('Lưu ý: bài này sẽ làm quá phút 21. Chuyển sang máy dự phòng trước khi nhóm sau vào.', 'cho');
+}
+function hopMay(m) {
+  const l = document.createElement('div'); l.className = 'lop-phu';
+  const dong = m.tt === 'dang_lam' || m.tt === 'mat_ket_noi' || m.tt === 'da_nhan_cuoi' || m.tt === 'het_gio';
+  l.innerHTML = `<div class="hop" role="dialog" aria-modal="true" aria-label="Máy ${m.may}"><h3>Máy ${m.may} · ${esc(m.ho_ten || '')}</h3><p class="nho">${esc(m.ma_hv || '')} · ${TEN_TT[m.tt] || m.tt}${m.phan !== undefined && m.phan !== null ? ' · ' + TEN_PHAN[m.phan] : ''}</p>
+    <p>Bản đã nhận: ${m.pb ?? 0}${m.nhan_luc ? ' lúc ' + hhmmss(m.nhan_luc) : ''}${m.gia_han ? ' · đã gia hạn +' + Math.round(m.gia_han / 60) + ' phút' : ''}<br>
+    Rời màn hình: ${m.roi_lan || 0} lần, tổng ${m.roi_giay || 0} giây${m.dang_roi ? ' (đang rời)' : ''}${m.vuot_nguong ? '. <b class="mau-do">Vượt ngưỡng ' + D.nguong_roi_giay + ' giây</b>' : ''}<br>
+    Đã tải phim: ${m.san_sang ? 'đủ' : 'chưa báo xong'}${m.den_muon ? '<br><b class="mau-do">Có bản đến muộn chờ duyệt (xem giao diện quản lý)</b>' : ''}</p>
+    <div class="ngang">${dong ? '<button class="nut nho vang" data-a="gh" type="button">Gia hạn</button>' : ''}${m.can_xu_ly ? '<button class="nut nho" data-a="xl" type="button" title="Máy này còn bài chưa gửi lúc khóa đợt. Xuất bài rồi bấm nút này để máy xóa bài tạm">Máy còn bài chưa gửi: đã xử lý</button>' : ''}<button class="nut nho phu" data-a="x" type="button">Đóng</button></div></div>`;
+  document.body.append(l); APP.giuTu(l);
+  l.onclick = async e => { const a = e.target.closest('[data-a]'); if (e.target === l || (a && a.dataset.a === 'x')) l.remove(); else if (a) { l.remove(); if (a.dataset.a === 'gh') giaHan('cho ' + m.ho_ten, m.ho_ten, m.han, m.ma_hv); else lenh('da_xu_ly_tam', {may: m.may}); } };
+  l.onkeydown = e => { if (e.key === 'Escape') l.remove(); }; l.querySelector('[data-a=x]').focus();
+}
+/* Cột phần của ô máy: "2/3 5 câu" theo vị trí trong thu_tu của bài (bản 0.4: lý thuyết, 5 câu có phim, đọc phim). */
+function tenPhan(m) {
+  const ten = PHAN_NGAN[m.phan] || 'Đang làm', ds = Array.isArray(m.thu_tu) ? m.thu_tu : null, i = ds ? ds.indexOf(m.phan) : -1;
+  return i < 0 ? ten : `${i + 1}/${ds.length} ${ten}`;
+}
+function oMay(m) {
+  if (m.tt === 'trong') return `<div class="m tr"><b>Máy ${m.may}</b><span>Trống</span></div>`;
+  const g = gio(), dang = ['dang_lam', 'mat_ket_noi', 'da_nhan_cuoi', 'het_gio'].includes(m.tt);
+  const cls = m.vuot_nguong ? 'do' : m.tt === 'mat_ket_noi' ? 'mk2' : m.tt === 'cho_duyet' ? 'cd' : '', han = m.han;
+  const tag = m.tt === 'mat_ket_noi' ? '<span class="tag v">Mất kết nối</span>' : m.tt === 'cho_duyet' ? '<span class="tag b">Chờ duyệt</span>'
+    : m.tt === 'cho_xac_nhan' ? '<span class="tag x">Chờ xác nhận</span>' : m.tt === 'da_vao' ? '<span class="ph">Chờ bắt đầu</span>' : m.tt === 'da_khoa' ? '<span class="ph">Đã khóa</span>'
+    : m.tt === 'da_nhan_cuoi' ? '<span class="ph" title="Đã nhận bản cuối">Đã nhận</span>' : m.tt === 'het_gio' ? '<span class="tag v" title="Hết giờ, chưa có bản cuối">Chưa nhận</span>' : `<span class="ph">${tenPhan(m)}</span>`;
+  const dh = dang && han ? (han - g > 0 ? APP.dinh(han - g) : '0:00') : '';
+  return `<button type="button" class="m ${cls}" data-may="${m.may}" aria-label="Máy ${m.may}, ${esc(m.ho_ten || '')}, ${TEN_TT[m.tt] || ''}${m.vuot_nguong ? ', vượt ngưỡng rời màn hình' : ''}">
+    <div class="r1"><span>Máy ${m.may}</span><em>${esc(m.ma_hv || '')}</em></div><div class="ten">${esc(m.ho_ten || '')}</div>
+    <div class="r3">${tag}<span class="dh">${dh}</span></div>
+    <div class="r4"><span>${m.den_muon ? '<b class="mau-do">Bản đến muộn</b>' : m.tt === 'mat_ket_noi' && m.mat_giay ? 'Mất ' + m.mat_giay + ' giây' : m.san_sang ? 'Tải 6/6' : 'Chưa tải'}</span>${m.vuot_nguong ? `<span class="do">${m.dang_roi ? 'Đang rời' : 'Rời'} ${m.roi_giay} giây</span>` : `<span>${m.dang_roi ? 'Đang rời' : 'Rời'} ${m.roi_giay || 0} giây</span>`}</div></button>`;
+}
+function ve() {
+  const h = D.dot_hien, k = $('#g-khung');
+  $('#g-buoi').textContent = D.buoi || '';
+  $('#g-dk').textContent = D.dk.ai ? (D.dk.la_toi ? 'Máy này đang điều khiển' : 'Đang điều khiển: ' + D.dk.ai) : 'Chưa ai giữ quyền điều khiển';
+  $('#g-dk-nut').hidden = D.dk.la_toi;
+  const so = h && (h.trang_thai === 'mo_vao' || h.trang_thai === 'dang_lam') ? h.so : null, dotInfo = so ? D.dots.find(d => d.so === so) : null, tt = h ? h.trang_thai : '', tiep = D.dots.find(d => d.trang_thai === 'chua_mo');
+  const nut = (lenhTen, nhan, bat, lop = '') => APP.nutGui('gt-' + lenhTen, lop + ' nho', nhan, bat ? `data-lenh="${lenhTen}" data-dot="${so}"` : `disabled data-lenh="${lenhTen}"`);
+  const dotLT = so ? dotInfo : tiep;   // công tắc lý thuyết: đợt đang mở (chỉ xem) hay đợt kế tiếp (đổi được)
+  const doi = !so && tiep, bat = dotLT && dotLT.lt_bat;
+  const ltCT = dotLT ? (doi ? `<div style="text-align:center"><span class="note" style="display:block;margin-bottom:4px" id="lt-nhan">Lý thuyết 20 câu</span><div class="seg" role="group" aria-labelledby="lt-nhan"><button type="button" data-lt="1" class="${bat ? 'on' : ''}" aria-pressed="${!!bat}"${tiep.co_lt === false ? ' disabled' : ''}>Bật</button><button type="button" data-lt="0" class="${bat ? '' : 'on'}" aria-pressed="${!bat}"${tiep.co_lt === false ? ' disabled' : ''}>Tắt</button></div>
+      <span class="note" style="display:block;margin-top:2px;font-size:14px">${tiep.co_lt === false ? 'Đợt này chưa gán đề lý thuyết' : 'Chỉ đổi được trước khi Mở vào'}</span></div>`
+    : `<div style="text-align:center"><span class="note" style="display:block">Lý thuyết 20 câu</span><b>${bat ? 'Có lý thuyết' : 'Không lý thuyết'}</b></div>`) : '';
+  const sosang = so ? D.san_sang : null;   // hàm trả san_sang: {so = số máy đã sẵn sàng, co_nguoi}
+  const giuMo = k.querySelectorAll('details[open]'), mo = [...giuMo].map(d => d.id);
+  k.innerHTML = `
+    <div class="gt-t1"><div><h2>${so ? esc(dotInfo.ten) + ' · nhóm ' + (dotInfo.nhom ?? 'bù') : (tiep ? 'Đợt kế tiếp: ' + esc(tiep.ten) : 'Đã khóa hết các đợt')}</h2>
+        <span class="note">${tt ? 'Trạng thái: <b>' + (TEN_DOT[tt] || tt) + '</b>' : 'Chưa mở'}${dotInfo && dotInfo.gio ? ' · dự kiến ' + esc(dotInfo.gio) : ''}${h && h.gia_han ? ' · <b>đã gia hạn cả đợt +' + Math.round(h.gia_han / 60) + ' phút</b>' : ''}</span></div>
+      ${h && h.ma_vao ? `<div><span class="note" style="display:block">Mã vào đợt (viết lên bảng)</span><span class="gt-ma">${esc(h.ma_vao)}</span></div>` : ''}
+      <div class="gt-sl">${tt === 'mo_vao' && sosang ? `${sosang.so}/${sosang.co_nguoi} máy đã sẵn sàng` : tt === 'dang_lam' ? 'Đang thi · ' + (dotInfo ? dotInfo.so_bai : 0) + ' bài' : ''}</div><span class="gian"></span>
+      ${ltCT}
+      <div class="ngang">${(!so && tiep) ? APP.nutGui('gt-mo_vao', 'nho', 'Mở vào ' + tiep.ten, `data-lenh="mo_vao" data-dot="${tiep.so}"`) : ''}
+        ${so ? nut('bat_dau', 'Bắt đầu', tt === 'mo_vao') + nut('khoa_dot', 'Khóa đợt', tt === 'dang_lam', 'vang') + (tt === 'dang_lam' ? '<button class="nut nho phu" id="g-gh-dot" type="button">Gia hạn cả đợt</button>' : '') : ''}</div></div>
+    ${D.keo_dai && D.keo_dai.length ? `<div class="kd canh"><b>Bài kéo dài</b>${D.keo_dai.map(x => `<span class="it">Đợt ${x.dot} · Máy ${x.may} · ${esc(x.ma_hv)} · ${esc(x.ho_ten)} · còn ${APP.dinh(Math.max(0, (x.han ?? x.han2) - gio()))}</span>`).join('')}</div>` : ''}
+    ${D.yeu_cau.length ? `<div class="khung" style="border-color:var(--gold);padding:10px 14px"><h3 style="margin:0 0 6px">Yêu cầu chờ duyệt (${D.yeu_cau.length})</h3><div class="yc-ds">${D.yeu_cau.map(y => `<div class="yc"><div style="flex:1;min-width:180px"><b>${esc(y.ho_ten)}</b> <span class="nho">${esc(y.ma_hv)}</span> · ${TEN_YC[y.loai]} · máy ${esc(y.may)}${y.may_cu ? ' (đang ở máy ' + esc(y.may_cu) + ')' : ''}</div>
+        <div class="ngang"><button class="nut nho" data-duyet="${y.id}" data-dy="1" type="button">Đồng ý</button>${y.loai === 'vao_muon' ? `<button class="nut nho phu" data-duyet="${y.id}" data-dy="1" data-rieng="1" type="button">Đồng ý, giờ riêng</button>` : ''}<button class="nut nho do" data-duyet="${y.id}" data-dy="0" type="button">Từ chối</button></div></div>`).join('')}</div></div>` : ''}
+    <div class="lu" role="list" aria-label="Lưới máy thi">${D.luoi.map(oMay).join('')}</div>
+    ${D.chua_vao.length ? `<details class="khung" id="g-cv"><summary><b>Chưa vào máy (${D.chua_vao.length})</b>&nbsp;trong nhóm của đợt này</summary><p>${D.chua_vao.map(x => esc(x.ho_ten) + ' (máy ' + esc(x.may) + ')').join(' · ')}</p></details>` : ''}
+    <details class="khung" id="g-dots"><summary><b>Các đợt</b></summary><table class="bang"><tr><th>Đợt</th><th>Giờ</th><th>Nhóm</th><th>Trạng thái</th><th>Lý thuyết</th><th>Số bài</th><th>Lỗi chặn</th></tr>${D.dots.map(d => `<tr><td>${esc(d.ten)}</td><td>${esc(d.gio || '')}</td><td>${d.nhom ?? 'bù'}</td><td>${TEN_DOT[d.trang_thai] || d.trang_thai}</td><td>${d.co_lt === false ? 'chưa gán đề' : d.lt_bat ? 'bật' : 'tắt'}</td><td>${d.so_bai}</td><td class="mau-do">${esc((d.loi || []).join('; '))}</td></tr>`).join('')}</table></details>
+    <p class="nho">Ngưỡng báo đỏ khi rời màn hình: ${D.nguong_roi_giay ?? 30} giây tổng. Bấm vào ô máy để xem chi tiết, gia hạn.</p>`;
+  mo.forEach(i => { const e = document.getElementById(i); if (e) e.open = true; });
+  donghGio();
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t || t.closest('.lop-phu')) return;
+  const D_ = t.dataset;
+  if (D_.lenh && !t.disabled) { const k = D_.lenh, dot = +D_.dot; lenh(k, {dot, tu: k === 'mo_vao' ? 'chua_mo' : k === 'bat_dau' ? 'mo_vao' : 'dang_lam'}); }
+  else if (D_.lt !== undefined) { const tiep = D.dots.find(d => d.trang_thai === 'chua_mo'); if (tiep) lenh('dat_lt', {dot: tiep.so, bat: D_.lt === '1'}); }
+  else if (D_.duyet) lenh('duyet', {yeu_cau: +D_.duyet, dong_y: D_.dy === '1', gio_rieng: D_.rieng === '1'});
+  else if (D_.may) { const m = D.luoi.find(x => x.may === D_.may); if (m) hopMay(m); }
+  else if (t.id === 'g-gh-dot') giaHan('cả đợt', 'các bài đang làm', han2Dot(D.dot_hien), null);
+});
+</script></body></html>
