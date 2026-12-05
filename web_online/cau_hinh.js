@@ -7,7 +7,9 @@
     // Dự án thật: điền địa chỉ và khóa công khai sau khi anh Long cho tạo dự án (gói O1 bước dự án thật).
     that: {url: '', khoa: ''}
   };
-  window.CAU_HINH = CH[q.get('du_an') === 'thu' ? 'thu' : 'that'];
+  // ?du_an=thu|that chọn rõ; không ghi thì dùng dự án thật, riêng khi dự án thật chưa điền thì dùng dự án thử
+  var ten = q.get('du_an') === 'thu' || q.get('du_an') === 'that' ? q.get('du_an') : (CH.that.url ? 'that' : 'thu');
+  window.CAU_HINH = Object.assign({ten: ten}, CH[ten]);
   window.GIA_LAP = null;
   if (q.get('gia_lap') === '1') document.write('<script src="gia_lap.js"><\/script>');
 })();

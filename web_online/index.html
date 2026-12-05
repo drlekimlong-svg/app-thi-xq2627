@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App thi XQ2627</title>
+<link rel="stylesheet" href="chung.css">
+<style>
+.vao{width:min(1080px,94vw);margin:0 auto;padding:28px 0 40px}
+.vao .tieu{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.vao .tieu img{width:84px;height:90px;object-fit:contain}
+.vao .tieu .lg-s{display:none}html.sang .vao .tieu .lg-t{display:none}html.sang .vao .tieu .lg-s{display:block}
+.vai{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:22px 0}
+.vai a{display:flex;flex-direction:column;gap:6px;padding:24px 26px;border-radius:20px;background:var(--panel);border:2px solid var(--line);color:var(--ink);text-decoration:none;min-height:150px;transition:border-color .2s}
+.vai a:hover,.vai a:focus-visible{border-color:var(--teal)}
+.vai a b{font-size:24px}.vai a span{color:var(--muted);font-size:16px}
+.vai a.chinh{border-color:var(--teal)}
+.luoi-may{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;margin:14px 0 6px}
+.luoi-may button{min-height:76px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:border-color .2s}
+.luoi-may button b{font-size:26px}.luoi-may button span{font-size:13px;color:var(--muted)}
+.luoi-may button:hover{border-color:var(--teal)}
+.luoi-may button.dung{background:var(--panel2);border-style:dashed}
+.luoi-may button.dung span{color:var(--gold)}
+.luoi-may button.cu{border-color:var(--gold)}
+.nhan-du-an{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--gold);color:var(--goldink);font-weight:700;font-size:14px}
+@media (max-width:820px){.vai{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="cuon">
+<div class="hd" id="dau"><span class="sp"></span><span id="h-gd"></span></div>
+<main id="goc"></main>
+<script src="cau_hinh.js"></script><script src="chung.js"></script>
+<script>
+'use strict';
+/* Trang vào: chọn vai; thí sinh chọn số máy rồi mới sang thi.html. Không đăng nhập ở đây: thí sinh nhập mã ở máy thi, giám thị và quản lý nhập PIN ở trang của mình. */
+const {$, esc, mas} = APP;
+const q = new URLSearchParams(location.search);
+const lk = (trang, them = {}) => { const p = new URLSearchParams(); if (q.get('du_an')) p.set('du_an', q.get('du_an')); for (const [k, v] of Object.entries(them)) p.set(k, v); const s = p.toString(); return trang + (s ? '?' + s : ''); };
+const KEY_MAY = 'xq_may_chon';
+const mayCu = () => { try { return localStorage.getItem(KEY_MAY) || ''; } catch (e) { return ''; } };
+let TT = null, hen = null;
+$('#dau').insertAdjacentHTML('afterbegin', APP.thuongHieu()); $('#h-gd').innerHTML = APP.nutGD();
+document.addEventListener('click', e => { const b = e.target.closest('[data-gd]'); if (b) { APP.chonGD(b.dataset.gd); APP.apGD('toi'); } });
+APP.apGD('toi');
+APP.tuGiuTu(document.body);
+
+function dauTrang(phu) {
+  const thu = window.CAU_HINH && window.CAU_HINH.ten === 'thu';
+  return `<div class="tieu"><img class="lg-t" src="img/logo_trang.png" alt="Logo CLB Ngoại khoa Trưng Vương"><img class="lg-s" src="img/logo_mau.png" alt="">
+    <div><p class="sub" style="font-size:17px;margin:0">CLB Ngoại khoa Trưng Vương</p>
+    <h1 class="ttl" style="margin:2px 0 4px">Lượng giá thực hành X-quang bụng</h1>
+    <p class="sub" style="font-size:17px;margin:0">${esc(TT && TT.ma_buoi || 'XQ2627')}${thu ? ' · <span class="nhan-du-an">Dự án thử</span>' : ''}${phu ? ' · ' + phu : ''}</p></div></div>`;
+}
+
+function veVai() {
+  clearTimeout(hen);
+  $('#goc').innerHTML = `<div class="vao">${dauTrang('')}
+    <div class="vai">
+      <a class="chinh" href="#may"><b>Thí sinh</b><span>Chọn số máy đang ngồi, rồi nhập mã học viên và mã vào đợt.</span></a>
+      <a href="${esc(lk('giam_thi.html'))}"><b>Giám thị</b><span>Mở vào, bắt đầu, khóa đợt, gia hạn, duyệt yêu cầu. Cần PIN giám thị.</span></a>
+      <a href="${esc(lk('quan_ly.html'))}"><b>Quản lý</b><span>Mở lại bài, bản đến muộn, nạp tệp bài, danh sách nhóm. Cần PIN quản lý.</span></a>
+    </div>
+    <div class="card" style="display:flex;gap:22px;align-items:center;padding:20px 28px">${mas('genbu_n', 88)}
+      <div><b style="font-size:19px">Trước khi thi</b><p class="goi-y" style="margin:6px 0 0">Mở bằng Edge cửa sổ InPrivate (Ctrl + Shift + N), bấm toàn màn hình (F11). Mỗi máy một số, không hai người dùng chung một số máy.</p></div></div>
+  </div>`;
+}
+
+function veMay() {
+  const n = TT ? TT.may_thi || 0 : 0, dp = TT ? TT.may_du_phong || [] : [], dung = new Set(TT ? TT.may_dang_dung || [] : []), cu = mayCu();
+  const o = m => `<button type="button" data-may="${esc(m)}" class="${dung.has(m) ? 'dung' : ''}${m === cu ? ' cu' : ''}" aria-label="Máy ${esc(m)}${dung.has(m) ? ', đang có người' : ''}"><b>${esc(m)}</b><span>${dung.has(m) ? 'đang dùng' : m === cu ? 'lần trước' : 'trống'}</span></button>`;
+  const ds = Array.from({length: n}, (_, i) => String(i + 1).padStart(2, '0'));
+  $('#goc').innerHTML = `<div class="vao">${dauTrang('Thí sinh')}
+    <div class="card" style="padding:24px 30px">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><h2 style="margin:0;font-size:24px">Bạn đang ngồi ở máy số mấy?</h2><span class="sp" style="flex:1"></span><a class="nut phu nho" href="#">Quay lại</a></div>
+      <p class="goi-y" style="margin:8px 0 0">Số máy dán trên bàn. Chọn đúng số đó; mỗi số chỉ một người.</p>
+      ${n ? `<div class="luoi-may">${ds.map(o).join('')}</div>` : '<p class="mau-do" style="margin-top:14px">Chưa tải được danh sách máy. Kiểm tra mạng rồi tải lại trang.</p>'}
+      ${dp.length ? `<h3 style="margin:18px 0 0;font-size:19px">Máy dự phòng</h3><p class="goi-y" style="margin:4px 0 0">Chỉ dùng khi giám thị bảo chuyển sang.</p><div class="luoi-may">${dp.map(o).join('')}</div>` : ''}
+    </div></div>`;
+  hoiLai();
+}
+// 5 giây hỏi lại máy đang dùng; chỉ vẽ lại khi danh sách đổi, để không làm mất tiêu điểm hay cú bấm đang dở
+const dauVet = () => JSON.stringify(TT ? [TT.may_thi, TT.may_du_phong, TT.may_dang_dung] : null);
+function hoiLai() {
+  clearTimeout(hen);
+  hen = setTimeout(async () => {
+    const cu = dauVet(); await taiTT();
+    if (location.hash !== '#may') return;
+    if (dauVet() !== cu && !document.querySelector('.lop-phu')) veMay(); else hoiLai();
+  }, 5000);
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-may]'); if (!b) return;
+  const m = b.dataset.may, dangDung = b.classList.contains('dung');
+  const ok = await APP.xacNhan(`Bạn đang ngồi ở máy ${m}?`,
+    dangDung ? `Máy ${m} đang có người làm bài. Chỉ chọn nếu đây đúng là máy của bạn (ví dụ vừa tải lại trang); không thì chọn máy khác.` : 'Sau khi vào, máy này giữ số này tới hết bài.',
+    `Đúng, vào máy ${m}`);
+  if (!ok) return;
+  try { localStorage.setItem(KEY_MAY, m); } catch (er) { /* InPrivate: không nhớ được, không sao */ }
+  location.href = lk('thi.html', {may: m});
+});
+
+async function taiTT() { try { TT = await APP.api('ts_tt', {}, {im: true}); } catch (e) { /* giữ bản cũ; veMay báo nếu chưa có */ } }
+const dinhTuyen = () => (location.hash === '#may' ? veMay : veVai)();
+window.addEventListener('hashchange', dinhTuyen);
+veVai();
+taiTT().then(dinhTuyen);
+</script></body></html>

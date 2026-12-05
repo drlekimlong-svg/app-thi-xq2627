@@ -15,6 +15,7 @@ const mayTho = new URLSearchParams(location.search).get('may');   // thiếu ho�
 const mayHopLe = /^\d{1,2}$/.test(mayTho || '') && +mayTho >= 1;
 const may = mayHopLe ? mayTho.padStart(2, '0') : '??';
 const KEY = 'xq_thi_' + may, KEY_GIU = 'xq_thi_giu_' + (mayTho || '');
+const veTrangVao = () => { const du = new URLSearchParams(location.search).get('du_an'); return 'index.html' + (du ? '?du_an=' + encodeURIComponent(du) : '') + '#may'; };
 const TEN = ['Lý thuyết', 'Câu tự đọc phim', '5 câu có phim'], ten_l = ['lý thuyết', 'câu tự đọc phim', '5 câu có phim'];
 const phanMoi = () => [0, 1, 2].map(() => ({pb: 0, pb_nhan: 0, tra_loi: null, luc_uoc: null, cuoi_ok: false, nhan_luc: null}));
 let S = {};
@@ -50,7 +51,8 @@ function veCho() {
   phanHT = null; $('#h-ten').textContent = ''; $('#h-ma').textContent = '';
   dat('cho', `<div class="mid"><div class="card giua" style="width:min(760px,94vw)"><div style="display:flex;justify-content:center;margin-bottom:16px">${mas('byakko_n', 160)}</div>
     <h1 class="ttl">Chờ đợt tiếp theo</h1><p class="sub">Giám thị sẽ mở đợt. Giao diện này tự chuyển khi đợt mở.</p>
-    <ul class="steps"><li><b>1</b>Mở cửa sổ InPrivate và bấm toàn màn hình.</li><li><b>2</b>Để nguyên cửa sổ này, không đóng.</li><li><b>3</b>Không tắt máy, không rút dây mạng.</li></ul></div></div>`);
+    <ul class="steps"><li><b>1</b>Mở cửa sổ InPrivate và bấm toàn màn hình.</li><li><b>2</b>Để nguyên cửa sổ này, không đóng.</li><li><b>3</b>Không tắt máy, không rút dây mạng.</li></ul>
+    <p style="margin:18px 0 0"><a class="nut phu nho" href="${esc(veTrangVao())}">Đổi số máy</a></p></div></div>`);
 }
 function veVao() {
   dat('vao', `<div class="mid"><div class="card" style="width:min(900px,94vw);display:grid;grid-template-columns:230px 1fr;gap:40px;align-items:center">
@@ -380,6 +382,6 @@ setInterval(() => {
   if (man === 'ket') veKetThuc();
   roiKiem(); renderDai();
 }, 500);
-if (!mayHopLe) $('#goc').innerHTML = '<div class="mid"><div class="card giua" style="width:min(620px,94vw)"><div style="display:flex;justify-content:center;margin-bottom:12px">' + mas('kois_h', 120) + '</div><h1 class="ttl">Máy chưa đặt số máy</h1><p class="sub">Địa chỉ mở trang phải có số máy, ví dụ <code>thi.html?may=07</code>. Gọi giám thị.</p></div></div>';
+if (!mayHopLe) $('#goc').innerHTML = '<div class="mid"><div class="card giua" style="width:min(620px,94vw)"><div style="display:flex;justify-content:center;margin-bottom:12px">' + mas('kois_h', 120) + '</div><h1 class="ttl">Máy chưa đặt số máy</h1><p class="sub">Chọn số máy bạn đang ngồi trước khi vào đợt.</p><p style="margin:18px 0 0"><a class="nut" href="' + esc(veTrangVao()) + '">Chọn số máy</a></p></div></div>';
 else { veCho(); }
 </script></body></html>
