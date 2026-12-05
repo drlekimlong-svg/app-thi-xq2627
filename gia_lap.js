@@ -121,7 +121,8 @@
     },
     ts_tt(d) {
       const g = gio(); ngoaiTick(g);
-      if (!d.token) { const k = dotHien(); return {gio: g, ma_buoi: 'XQ2627-GIA-LAP', dot: k ? {so: k, trang_thai: ST.dt[k].tt} : null}; }
+      if (!d.token) { const k = dotHien(); return {gio: g, ma_buoi: 'XQ2627-GIA-LAP', dot: k ? {so: k, trang_thai: ST.dt[k].tt} : null,
+        may_thi: 25, may_du_phong: ['26', '27'], may_dang_dung: []}; }   // như 0006: số máy cho trang chọn máy
       const info = tkTs(d.token); if (!info) return L(401, 'Phiên không còn, nhập lại mã');
       if (info.ngat) return {gio: g, lenh: 'ngat', ghi_chu: 'Bài đã chuyển sang máy ' + info.ngat};
       const r = {gio: g, ma_buoi: 'XQ2627-GIA-LAP', ma_hv: info.ma_hv, ho_ten: hoTen(info.ma_hv), may: info.may};
