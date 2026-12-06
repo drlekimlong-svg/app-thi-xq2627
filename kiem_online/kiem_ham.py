@@ -115,11 +115,11 @@ TOK, TAM = {}, {}
 G = G2 = Q = None
 
 
-def vao(hv, may, ma_vao, dung=True):
-    j = R("ts_vao", {"may": may, "ma_hv": hv, "ma_vao": ma_vao})
+def vao(hv, may, ma_vao, dung=True, tb=None):
+    j = R("ts_vao", {"may": may, "ma_hv": hv, "ma_vao": ma_vao, **({"thiet_bi": tb} if tb else {})})
     if not ok_(j):
         return j
-    x = R("ts_xac_nhan", {"token": j["token"], "dung": dung})
+    x = R("ts_xac_nhan", {"token": j["token"], "dung": dung, **({"thiet_bi": tb} if tb else {})})
     TAM[hv] = j["token"]
     if ok_(x) and x.get("token"):
         TOK[hv] = x["token"]
@@ -392,6 +392,62 @@ def dot1_vao_muon():
     y = next(z for z in R("gt_tt", {"token": G})["yeu_cau"] if z["ma_hv"] == "HVK108")
     kiem("HVK108 đổi sang máy dự phòng 26, duyệt", x.get("trang_thai") == "cho_duyet" and ok_(gt("duyet", yeu_cau=y["id"], dong_y=True)))
     kiem("HVK108 ở máy 26", bai("HVK108")["may"] == "26")
+    thiet_bi_khac(mv)
+
+
+def thiet_bi_khac(mv):
+    print("== Hai thiết bị cùng mã, cùng máy (0007)")
+    hv, may, A, B = "HVK107", "09", "a1" * 8, "b2" * 8
+    gio(262)
+    kiem("trước khi có thiet_bi: bài cũ thiet_bi null", bai(hv)["thiet_bi"] is None, bai(hv))
+    x = vao(hv, may, mv, tb=A)
+    kiem("bài cũ (null) + thiet_bi: ts_tiep như cũ, bài ghi thiết bị A", x.get("trang_thai") == "dang_lam" and bai(hv)["thiet_bi"] == A, x)
+    cu = TOK[hv]
+    x = vao(hv, may, mv, tb=A)
+    kiem("cùng thiết bị tải lại: ts_tiep, token mới, token cũ 401", x.get("trang_thai") == "dang_lam" and TOK[hv] != cu
+         and loi(R("ts_luu", {"token": cu, "pb": 1, "tra_loi": {}}), 401), x)
+    cu = TOK[hv]
+    x = vao(hv, may, mv)
+    kiem("thiếu thiet_bi (trang cũ): ts_tiep như cũ, thiết bị của bài giữ A", x.get("trang_thai") == "dang_lam" and TOK[hv] != cu and bai(hv)["thiet_bi"] == A, x)
+    tkA = TOK[hv]
+    n_tiep = len(evs("ts_tiep"))
+    kiem("sự kiện ts_tiep có thiet_bi", evs("ts_tiep")[-2]["thiet_bi"] == A and evs("ts_tiep")[-1]["thiet_bi"] is None)
+    # B cùng máy: chờ duyệt
+    x = vao(hv, may, mv, tb=B)
+    tkB = TOK[hv]
+    TOK[hv] = tkA
+    kiem("thiết bị B cùng mã cùng máy: cho_duyet, không ts_tiep", x.get("trang_thai") == "cho_duyet" and len(evs("ts_tiep")) == n_tiep, x)
+    b = bai(hv)
+    kiem("bài vẫn token của A, thiết bị A", b["token"] == tkA and b["thiet_bi"] == A, b)
+    y = next(z for z in R("gt_tt", {"token": G})["yeu_cau"] if z["ma_hv"] == hv)
+    kiem("yêu cầu doi_may cùng máy: may == may_cu == 09", y["loai"] == "doi_may" and y["may"] == may and y["may_cu"] == may, y)
+    kiem("sự kiện yc_moi mang thiet_bi B", evs("yc_moi")[-1]["thiet_bi"] == B)
+    t = R("ts_tt", {"token": tkB})
+    kiem("B chờ: ts_tt bai.trang_thai cho_duyet; ts_luu 409", ok_(t) and t["bai"] == {"trang_thai": "cho_duyet"}
+         and loi(R("ts_luu", {"token": tkB, "pb": 1, "tra_loi": {}}), 409), t)
+    lt = tl_lt(R("ts_goi", {"token": tkA})["lt"])
+    pb = bai(hv)["p0_pb"] + 1
+    kiem("trong lúc chờ A vẫn lưu được (phần 0)", ok_(luu(hv, 0, pb, lt)))
+    kiem("A ts_tt vẫn chạy, không ngắt", "lenh" not in R("ts_tt", {"token": tkA}))
+    # từ chối
+    kiem("giám thị từ chối", ok_(gt("duyet", yeu_cau=y["id"], dong_y=False)))
+    t = R("ts_tt", {"token": tkB})
+    kiem("từ chối: B bị ngắt (Giám thị chưa đồng ý)", t.get("lenh") == "ngat" and "chưa đồng ý" in t.get("ghi_chu", ""), t)
+    pb += 1
+    kiem("từ chối: A làm tiếp, lưu được, bài vẫn thiết bị A", ok_(luu(hv, 0, pb, lt)) and bai(hv)["thiet_bi"] == A and "lenh" not in R("ts_tt", {"token": tkA}))
+    # B vào lại, duyệt
+    x = vao(hv, may, mv, tb=B)
+    tkB = TOK[hv]
+    TOK[hv] = tkA
+    y = next(z for z in R("gt_tt", {"token": G})["yeu_cau"] if z["ma_hv"] == hv)
+    kiem("B vào lại: cho_duyet, giám thị duyệt", x.get("trang_thai") == "cho_duyet" and ok_(gt("duyet", yeu_cau=y["id"], dong_y=True)), x)
+    t = R("ts_tt", {"token": tkA})
+    kiem("duyệt: A nhận ngắt 'thiết bị khác'", t.get("lenh") == "ngat" and t.get("ghi_chu") == "Bài đã chuyển sang thiết bị khác", t)
+    kiem("duyệt: A ts_luu 410", loi(R("ts_luu", {"token": tkA, "phan": 0, "pb": pb + 1, "tra_loi": lt}), 410))
+    TOK[hv] = tkB
+    t = tt_ts(hv)
+    kiem("duyệt: B ts_tt chạy, bài ghi thiết bị B, vẫn máy 09", ok_(t) and "lenh" not in t and bai(hv)["thiet_bi"] == B and bai(hv)["may"] == may, t)
+    kiem("duyệt: B lưu được", ok_(luu(hv, 0, pb + 1, lt)))
 
 
 def dot1_lt_va_roi():
@@ -1110,9 +1166,9 @@ def kiem_su_kien():
     ns = [e["n"] for e in ev]
     kiem("n liên tục 1…N, mọi sự kiện có n, luc, loai", ns == list(range(1, len(ns) + 1)) and all({"n", "luc", "loai"} <= set(e) for e in ev), (ns[:3], ns[-3:]))
     yeu = {"mo_vao": {"dot", "ma_vao", "sha_de", "sha_khoa", "sha_cau", "sha_khoa_cau", "ai"}, "bat_dau": {"dot", "han", "han2", "han0", "ai"},
-           "khoa_dot": {"dot", "ma_cham", "chua_nhan", "keo_dai", "ai"}, "vao": {"ma_hv", "dot", "de", "may", "token", "han", "han2", "han0"},
-           "ts_tiep": {"ma_hv", "may", "token"}, "mo_lai_vao": {"ma_hv", "may", "token"},
-           "yc_moi": {"id", "loai_yc", "ma_hv", "may", "dot", "de", "token"}, "duyet": {"yc", "dong_y", "han", "han2", "han0", "gio_rieng", "ai"},
+           "khoa_dot": {"dot", "ma_cham", "chua_nhan", "keo_dai", "ai"}, "vao": {"ma_hv", "dot", "de", "may", "token", "han", "han2", "han0", "thiet_bi"},
+           "ts_tiep": {"ma_hv", "may", "token", "thiet_bi"}, "mo_lai_vao": {"ma_hv", "may", "token", "thiet_bi"},
+           "yc_moi": {"id", "loai_yc", "ma_hv", "may", "dot", "de", "token", "thiet_bi"}, "duyet": {"yc", "dong_y", "han", "han2", "han0", "gio_rieng", "ai"},
            "luu": {"ma_hv", "pb", "tra_loi", "luc_uoc", "cuoi"}, "luu2": {"ma_hv", "pb", "tra_loi", "luc_uoc", "cuoi"},
            "luu_lt": {"ma_hv", "pb", "tra_loi", "luc_uoc", "cuoi"}, "den_muon": {"ma_hv", "pb", "tra_loi", "luc_uoc", "mat_tu"},
            "den_muon2": {"ma_hv", "pb", "tra_loi", "luc_uoc", "mat_tu"}, "den_muon_lt": {"ma_hv", "pb", "tra_loi", "luc_uoc", "mat_tu"},

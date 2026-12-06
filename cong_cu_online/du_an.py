@@ -2,7 +2,9 @@
 
 Bí mật nằm ở APP THI ONLINE/BI_MAT/ (tính từ vị trí tệp này); không bao giờ in ra.
 """
+import http.client
 import json
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -32,11 +34,19 @@ class DuAn:
         if data is not None:
             dau.setdefault("Content-Type", "application/json")
         r = urllib.request.Request(url, data=data, headers=dau, method=phuong_thuc)
-        try:
-            with urllib.request.urlopen(r, timeout=60) as f:
-                return f.status, dict(f.headers), f.read()
-        except urllib.error.HTTPError as e:
-            return e.code, dict(e.headers), e.read()
+        # mạng tới Supabase thỉnh thoảng đứt giữa chừng (SSL EOF, reset): dự án thử thì thử lại tối đa 3 lần;
+        # dự án thật không tự thử lại, vì lệnh ghi có thể đã chạy xong trước khi đứt
+        so_lan = 4 if self.ten == "thu" else 1
+        for lan in range(so_lan):
+            try:
+                with urllib.request.urlopen(r, timeout=60) as f:
+                    return f.status, dict(f.headers), f.read()
+            except urllib.error.HTTPError as e:
+                return e.code, dict(e.headers), e.read()
+            except (urllib.error.URLError, ConnectionError, http.client.RemoteDisconnected):
+                if lan == so_lan - 1:
+                    raise
+                time.sleep(2)
 
     def sql(self, cau):
         """Chạy SQL qua Management API; trả (mã, kết quả JSON hoặc chữ)."""

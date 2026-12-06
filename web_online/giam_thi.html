@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giám thị</title>
-<link rel="stylesheet" href="chung.css?v=20261205b"></head>
+<link rel="stylesheet" href="chung.css?v=20261206a"></head>
 <body class="cuon"><main id="goc"></main>
-<script src="cau_hinh.js?v=20261205b"></script><script src="chung.js?v=20261205b"></script>
+<script src="cau_hinh.js?v=20261206a"></script><script src="chung.js?v=20261206a"></script>
 <script>
 'use strict';
 const {$, $$, esc, hhmmss} = APP;
@@ -10,6 +10,8 @@ const TEN_TT = {trong: 'Trống', cho_xac_nhan: 'Chờ xác nhận', da_vao: 'Đ
 const TEN_PHAN = {0: 'Lý thuyết', LT: 'Lý thuyết', 1: 'Đọc phim', 2: '5 câu có phim', het: 'Hết giờ'};
 const PHAN_NGAN = {0: 'Lý thuyết', LT: 'Lý thuyết', 1: 'Đọc phim', 2: '5 câu', het: 'Hết giờ'};
 const TEN_YC = {doi_may: 'Đổi máy', khac_nhom: 'Khác nhóm', vao_muon: 'Vào muộn (sau Bắt đầu)'};
+/* doi_may có may === may_cu: cùng số máy, khác thiết bị (vào lại), không phải đổi máy */
+const nhanYc = y => y.loai === 'doi_may' && y.may_cu != null && y.may === y.may_cu ? `Vào lại từ thiết bị khác (máy ${esc(y.may)})` : `${TEN_YC[y.loai]} · máy ${esc(y.may)}${y.may_cu ? ' (đang ở máy ' + esc(y.may_cu) + ')' : ''}`;
 const TEN_DOT = {chua_mo: 'Chưa mở', mo_vao: 'Đang cho vào', dang_lam: 'Đang làm bài', da_khoa: 'Đã khóa'};
 let D = null, lech = 0;
 APP.tuGiuTu(document.body);
@@ -75,7 +77,7 @@ function hopMay(m) {
     <div class="ngang">${dong ? '<button class="nut nho vang" data-a="gh" type="button">Gia hạn</button>' : ''}${m.can_xu_ly ? '<button class="nut nho" data-a="xl" type="button" title="Máy này còn bài chưa gửi lúc khóa đợt. Xuất bài rồi bấm nút này để máy xóa bài tạm">Máy còn bài chưa gửi: đã xử lý</button>' : ''}<button class="nut nho phu" data-a="x" type="button">Đóng</button></div></div>`;
   document.body.append(l); APP.giuTu(l);
   l.onclick = async e => { const a = e.target.closest('[data-a]'); if (e.target === l || (a && a.dataset.a === 'x')) l.remove(); else if (a) { l.remove(); if (a.dataset.a === 'gh') giaHan('cho ' + m.ho_ten, m.ho_ten, m.han, m.ma_hv); else lenh('da_xu_ly_tam', {may: m.may}); } };
-  l.onkeydown = e => { if (e.key === 'Escape') l.remove(); }; l.querySelector('[data-a=x]').focus();
+  l.querySelector('[data-a=x]').focus();
 }
 /* Cột phần của ô máy: "2/3 5 câu" theo vị trí trong thu_tu của bài (bản 0.4: lý thuyết, 5 câu có phim, đọc phim). */
 function tenPhan(m) {
@@ -118,7 +120,7 @@ function ve() {
       <div class="ngang">${(!so && tiep) ? APP.nutGui('gt-mo_vao', 'nho', 'Mở vào ' + tiep.ten, `data-lenh="mo_vao" data-dot="${tiep.so}"`) : ''}
         ${so ? nut('bat_dau', 'Bắt đầu', tt === 'mo_vao') + nut('khoa_dot', 'Khóa đợt', tt === 'dang_lam', 'vang') + (tt === 'dang_lam' ? '<button class="nut nho phu" id="g-gh-dot" type="button">Gia hạn cả đợt</button>' : '') : ''}</div></div>
     ${D.keo_dai && D.keo_dai.length ? `<div class="kd canh"><b>Bài kéo dài</b>${D.keo_dai.map(x => `<span class="it">Đợt ${x.dot} · Máy ${x.may} · ${esc(x.ma_hv)} · ${esc(x.ho_ten)} · còn ${APP.dinh(Math.max(0, (x.han ?? x.han2) - gio()))}</span>`).join('')}</div>` : ''}
-    ${D.yeu_cau.length ? `<div class="khung" style="border-color:var(--gold);padding:10px 14px"><h3 style="margin:0 0 6px">Yêu cầu chờ duyệt (${D.yeu_cau.length})</h3><div class="yc-ds">${D.yeu_cau.map(y => `<div class="yc"><div style="flex:1;min-width:180px"><b>${esc(y.ho_ten)}</b> <span class="nho">${esc(y.ma_hv)}</span> · ${TEN_YC[y.loai]} · máy ${esc(y.may)}${y.may_cu ? ' (đang ở máy ' + esc(y.may_cu) + ')' : ''}</div>
+    ${D.yeu_cau.length ? `<div class="khung" style="border-color:var(--gold);padding:10px 14px"><h3 style="margin:0 0 6px">Yêu cầu chờ duyệt (${D.yeu_cau.length})</h3><div class="yc-ds">${D.yeu_cau.map(y => `<div class="yc"><div style="flex:1;min-width:180px"><b>${esc(y.ho_ten)}</b> <span class="nho">${esc(y.ma_hv)}</span> · ${nhanYc(y)}</div>
         <div class="ngang"><button class="nut nho" data-duyet="${y.id}" data-dy="1" type="button">Đồng ý</button>${y.loai === 'vao_muon' ? `<button class="nut nho phu" data-duyet="${y.id}" data-dy="1" data-rieng="1" type="button">Đồng ý, giờ riêng</button>` : ''}<button class="nut nho do" data-duyet="${y.id}" data-dy="0" type="button">Từ chối</button></div></div>`).join('')}</div></div>` : ''}
     <div class="lu" role="list" aria-label="Lưới máy thi">${D.luoi.map(oMay).join('')}</div>
     ${D.chua_vao.length ? `<details class="khung" id="g-cv"><summary><b>Chưa vào máy (${D.chua_vao.length})</b>&nbsp;trong nhóm của đợt này</summary><p>${D.chua_vao.map(x => esc(x.ho_ten) + ' (máy ' + esc(x.may) + ')').join(' · ')}</p></details>` : ''}

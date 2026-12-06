@@ -21,10 +21,10 @@ const KhungLam = (() => {
     let tl = khoiDau ? JSON.parse(JSON.stringify(khoiDau)) : trong();
     tl.c = Object.assign({van_de: '', tin_cay: '', chua_tra_loi: []}, tl.c);
     tl.d = Object.assign({viec: [], ket_luan: ''}, tl.d);
-    let khoa = false, cho = null, chon = -1;
+    let khoa = false, cho = null, chon = -1, mo = '';   // mo: ô chọn đang mở trong trang ('d<i>' hay 'vd'), thay cho select của hệ thống
     host.innerHTML = `<div class="dai-lam" style="height:100%"><div class="cot-phim" id="kl-phim"></div><div class="cot-bai" id="kl-bai">
       <div class="tt-dai" id="kl-tt" role="group" aria-label="Bảng ghi nhận các khối đã làm"></div>
-      <div class="tinh-huong"><b>Tình huống.</b> ${esc(de.tinh_huong)}</div>
+      <div class="tinh-huong"><b>Tình huống.</b> <span class="vb" data-zk="1:th">${esc(de.tinh_huong)}</span></div>
       <section class="khoi kh-a" id="kl-a"></section><section class="khoi kh-b" id="kl-b"></section><section class="khoi kh-c" id="kl-c"></section><section class="khoi kh-d" id="kl-d"></section></div></div>`;
     const $ = s => host.querySelector(s);
     const phim = Phim.tao($('#kl-phim'), {rong: de.rong, cao: de.cao, src, onDat: (x, y) => dat(x, y), onChon: i => { chon = i; veB(); }});
@@ -32,21 +32,21 @@ const KhungLam = (() => {
     const lay = () => JSON.parse(JSON.stringify(tl));
     const mau = m => Phim.mauNhan(ch.nhan_dau, m);
     const KH = ['a', 'b', 'c', 'd'];
-    /* Đã làm / tổng từng khối, chỉ để hiển thị. a: ô đã chọn; b: số dấu trên tối đa (xong khi có ít nhất 1 dấu); c: vấn đề, mức tin cậy, điều chưa trả lời được; d: việc xử trí, câu kết luận. */
+    /* Đã làm / tổng từng khối, chỉ để hiển thị. a: ô đã chọn; b: số dấu đã đặt, không nêu số tối đa (xong khi có ít nhất 1 dấu); c: vấn đề, mức tin cậy, điều chưa trả lời được; d: việc xử trí, câu kết luận. */
     const tomTat = () => {
       const a = ch.tang_a.filter(o => tl.a[o.id]).length, c = (tl.c.van_de ? 1 : 0) + (tl.c.tin_cay ? 1 : 0) + (tl.c.chua_tra_loi.length ? 1 : 0), d = (tl.d.viec.length ? 1 : 0) + (tl.d.ket_luan.trim() ? 1 : 0);
-      return {a: [a, ch.tang_a.length, a === ch.tang_a.length], b: [tl.b.length, gh.so_dau, tl.b.length > 0], c: [c, 3, c === 3], d: [d, 2, d === 2]};
+      return {a: [a, ch.tang_a.length, a === ch.tang_a.length], b: [tl.b.length, 0, tl.b.length > 0], c: [c, 3, c === 3], d: [d, 2, d === 2]};
     };
     function veTT() {
       const t = tomTat();
-      $('#kl-tt').innerHTML = '<span>Đã làm:</span>' + KH.map(k => `<button type="button" class="tt-chip kh-${k}${t[k][2] ? ' xong' : ''}" data-nhay="${k}" aria-label="Khối ${k}: ${t[k][0]} trên ${t[k][1]}${t[k][2] ? ', đã xong' : ''}. Bấm để đến khối này"><b>${k}</b>${t[k][0]}/${t[k][1]}</button>`).join('');
-      KH.forEach(k => { const e = $('#kl-' + k), h = e.querySelector('h3 small[data-tl]'); e.classList.toggle('xong', t[k][2]); if (h) h.textContent = ({a: `${t.a[0]}/${t.a[1]} ô`, b: `${t.b[0]}/${t.b[1]} dấu`, c: `${t.c[0]}/3 mục`, d: `${t.d[0]}/2 mục`})[k]; });
+      $('#kl-tt').innerHTML = '<span>Đã làm:</span>' + KH.map(k => `<button type="button" class="tt-chip kh-${k}${t[k][2] ? ' xong' : ''}" data-nhay="${k}" aria-label="Khối ${k}: ${k === 'b' ? t.b[0] + ' dấu' : t[k][0] + ' trên ' + t[k][1]}${t[k][2] ? ', đã xong' : ''}. Bấm để đến khối này"><b>${k}</b>${k === 'b' ? t.b[0] + ' dấu' : t[k][0] + '/' + t[k][1]}</button>`).join('');
+      KH.forEach(k => { const e = $('#kl-' + k), h = e.querySelector('h3 small[data-tl]'); e.classList.toggle('xong', t[k][2]); if (h) h.textContent = ({a: `${t.a[0]}/${t.a[1]} ô`, b: `${t.b[0]} dấu`, c: `${t.c[0]}/3 mục`, d: `${t.d[0]}/2 mục`})[k]; });
     }
     const dauKhoi = (k, ten) => `<h3><span class="kh-ten">${ten}</span><small data-tl></small><em>Đã xong</em><button type="button" class="kh-nut" data-thu="${k}" aria-expanded="${!$('#kl-' + k).classList.contains('thu')}">${$('#kl-' + k).classList.contains('thu') ? 'Mở ra' : 'Thu gọn'}</button></h3>`;
 
     function dat(x, y) {
       if (khoa) return;
-      if (tl.b.length >= gh.so_dau) { APP.bao(`Tối đa ${gh.so_dau} dấu`, 'loi'); return; }
+      if (tl.b.length >= gh.so_dau) { APP.bao('Đã đủ số dấu cho phép', 'loi'); return; }
       cho = {x, y}; veB(); $('#kl-b').scrollIntoView({block: 'nearest'});
     }
     function veDau() {
@@ -68,15 +68,18 @@ const KhungLam = (() => {
       $('#kl-b').innerHTML = dauKhoi('b', 'b. Đánh dấu trên phim') + '<p class="goi-y" style="margin:0 0 6px">Bấm “Đánh dấu” rồi bấm vào phim.</p>' +
         (cho ? `<div class="luat"><b>Chọn nhãn cho dấu mới</b><div class="chon" style="margin-top:6px">${ds.map(([m, t]) => `<button data-moi="${m}">${esc(t)}</button>`).join('')}
           <button data-moi="" class="nut-huy">Bỏ dấu này</button></div></div>` : '') +
-        `<div class="dau-ds">${tl.b.map((d, i) => `<div class="dau-dong ${i === chon ? 'chon-dang' : ''}" data-i="${i}"><span class="so" style="background:${mau(d.nhan)}">${i + 1}</span>
-          <select data-doi="${i}">${ds.map(([m, t]) => `<option value="${m}" ${m === d.nhan ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
-          <button class="xoa" data-xoa="${i}" title="Xóa dấu">×</button></div>`).join('') || '<p class="goi-y">Chưa có dấu nào.</p>'}</div>`;
+        `<div class="dau-ds">${tl.b.map((d, i) => `<div class="dau-bo"><div class="dau-dong ${i === chon ? 'chon-dang' : ''}" data-i="${i}"><span class="so" style="background:${mau(d.nhan)}">${i + 1}</span>
+          <button type="button" class="sel-nut" data-mo="d${i}" aria-expanded="${mo === 'd' + i}"><span>${esc(ten(ds, d.nhan))}</span><span aria-hidden="true">▾</span></button>
+          <button class="xoa" data-xoa="${i}" title="Xóa dấu" aria-label="Xóa dấu ${i + 1}">×</button></div>
+          ${mo === 'd' + i ? `<div class="chon lua-ds" role="group" aria-label="Chọn nhãn cho dấu ${i + 1}">${ds.map(([m, t]) => `<button type="button" data-dm="${m}" data-doi="${i}" class="${m === d.nhan ? 'da' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('') || '<p class="goi-y">Chưa có dấu nào.</p>'}</div>`;
       veDau(); veTT();
     }
     function veC() {
       const c = tl.c;
       $('#kl-c').innerHTML = dauKhoi('c', 'c. Vấn đề chính') + `
-        <label>Vấn đề chính của phim<select data-c="van_de"><option value="">— chọn —</option>${ch.van_de.map(([m, t]) => `<option value="${m}" ${c.van_de === m ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <div class="hoi" style="font-weight:700;color:var(--navy)">Vấn đề chính của phim</div>
+        <button type="button" class="sel-nut" data-mo="vd" aria-expanded="${mo === 'vd'}"><span>${esc(ten(ch.van_de, c.van_de) || '— chọn —')}</span><span aria-hidden="true">▾</span></button>
+        ${mo === 'vd' ? `<div class="chon lua-ds" role="group" aria-label="Chọn vấn đề chính">${ch.van_de.map(([m, t]) => `<button type="button" data-vd="${m}" class="${c.van_de === m ? 'da' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
         <div class="hoi" style="font-weight:700;color:var(--navy);margin-top:8px">Mức tin cậy</div><div class="chon">${ch.tin_cay.map(([m, t]) => `<button data-tc="${m}" class="${c.tin_cay === m ? 'da' : ''}">${esc(t)}</button>`).join('')}</div>
         <div class="hoi" style="font-weight:700;color:var(--navy);margin-top:8px">Điều phim này chưa trả lời được <span class="nho">(tối đa ${gh.so_chua_tra_loi})</span></div>
         <div class="chon">${ch.chua_tra_loi.map(([m, t]) => `<button data-ct="${m}" class="${c.chua_tra_loi.includes(m) ? 'da' : ''}">${esc(t)}</button>`).join('')}</div>`; veTT();
@@ -103,9 +106,12 @@ const KhungLam = (() => {
         else { if (e.classList.contains('thu')) { e.classList.remove('thu'); const n = e.querySelector('[data-thu]'); n.textContent = 'Thu gọn'; n.setAttribute('aria-expanded', 'true'); } e.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
         return;
       }
+      if (D.mo !== undefined) { mo = mo === D.mo ? '' : D.mo; if (D.mo === 'vd') veC(); else veB(); return; }   // mở/đóng ô chọn, chưa đổi bài làm
       if (D.o) { tl.a[D.o] = tl.a[D.o] === D.m ? '' : D.m; if (!tl.a[D.o]) delete tl.a[D.o]; veA(); }
       else if (D.moi !== undefined) { if (D.moi) { tl.b.push({x: cho.x, y: cho.y, nhan: D.moi}); chon = tl.b.length - 1; } cho = null; veB(); }
       else if (D.xoa !== undefined) { tl.b.splice(+D.xoa, 1); chon = -1; veB(); e.stopPropagation(); }
+      else if (D.dm !== undefined) { tl.b[+D.doi].nhan = D.dm; mo = ''; veB(); }
+      else if (D.vd !== undefined) { tl.c.van_de = D.vd; mo = ''; veC(); }
       else if (D.tc) { tl.c.tin_cay = tl.c.tin_cay === D.tc ? '' : D.tc; veC(); }
       else if (D.ct) {
         const l = tl.c.chua_tra_loi;
@@ -118,12 +124,6 @@ const KhungLam = (() => {
         if (l.includes(D.v)) l.splice(l.indexOf(D.v), 1); else { if (l.length >= gh.so_viec) { APP.bao(`Chọn tối đa ${gh.so_viec} việc`, 'loi'); return; } l.push(D.v); }
         veD();
       } else if (t.classList.contains('dau-dong')) { chon = +D.i; veB(); } else return;
-      doi();
-    });
-    host.addEventListener('change', e => {
-      if (khoa) return;
-      const D = e.target.dataset;
-      if (D.doi !== undefined) { tl.b[+D.doi].nhan = e.target.value; veB(); } else if (D.c === 'van_de') tl.c.van_de = e.target.value; else return;
       doi();
     });
     return {
