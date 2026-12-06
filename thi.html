@@ -1,19 +1,23 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Máy thi thực hành</title>
-<link rel="stylesheet" href="chung.css?v=20261205b">
+<link rel="stylesheet" href="chung.css?v=20261206a">
 </head>
 <body>
-<div id="dau-het"><div class="hd" id="dau"><span class="may" id="h-may"></span><b id="h-ten"></b><span class="mut" id="h-ma"></span><span class="sp"></span><div class="step" id="h-buoc" aria-label="Tiến độ bài thi" hidden></div><span id="h-gd"></span><span class="dong-ho-chung" id="dh" role="timer" aria-label="Thời gian còn lại của phần này"></span></div>
-<div id="dai"></div></div>
+<div id="dau-het"><div class="hd" id="dau"><span class="may" id="h-may"></span><b id="h-ten"></b><span class="mut" id="h-ma"></span><span class="sp"></span><div class="step" id="h-buoc" aria-label="Tiến độ bài thi" hidden></div><button class="nut nho phu" id="gc-nut" type="button" aria-expanded="false" aria-controls="gc-panel" hidden>Ghi chú</button><span id="h-gd"></span><span class="dong-ho-chung" id="dh" role="timer" aria-label="Thời gian còn lại của phần này"></span></div>
+<div id="dai"></div>
+<div class="gc" id="gc-panel" role="dialog" aria-label="Ghi chú nháp" hidden><label for="gc-ta">Ghi chú cho <span id="gc-ph"></span></label><textarea id="gc-ta" rows="8" maxlength="3000" spellcheck="false"></textarea><p class="nho">Chỉ để nháp, không được chấm. Chỉ lưu trên máy này, mất khi đổi máy.</p></div></div>
 <main id="goc"></main>
-<div id="phu-roi"></div><div id="phu-401"></div>
-<script src="cau_hinh.js?v=20261205b"></script><script src="chung.js?v=20261205b"></script><script src="phim.js?v=20261205b"></script><script src="khung_lam.js?v=20261205b"></script>
+<div id="vien-do" hidden aria-hidden="true"></div><div id="phu-roi"></div><div id="phu-401"></div>
+<script src="cau_hinh.js?v=20261206a"></script><script src="chung.js?v=20261206a"></script><script src="phim.js?v=20261206a"></script><script src="khung_lam.js?v=20261206a"></script><script src="ghi_nhap.js?v=20261206a"></script>
 <script>
 'use strict';
 const {$, esc, hhmmss, mas} = APP;
 const mayTho = new URLSearchParams(location.search).get('may');   // thiếu hoặc sai số máy thì không vào được, không tự nhận máy 01
 const mayHopLe = /^\d{1,2}$/.test(mayTho || '') && +mayTho >= 1;
 const may = mayHopLe ? mayTho.padStart(2, '0') : '??';
+/* iPad: Safari thoát toàn màn hình khi bấm vào ô gõ, nên không dùng toàn màn hình và không tính "thoát toàn màn hình". ?ipad=1 để thử trên máy khác. */
+const IPAD = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || new URLSearchParams(location.search).get('ipad') === '1';
+if (IPAD) document.documentElement.classList.add('ipad');
 const KEY = 'xq_thi_' + may, KEY_GIU = 'xq_thi_giu_' + (mayTho || '');
 const veTrangVao = () => { const du = new URLSearchParams(location.search).get('du_an'); return 'index.html' + (du ? '?du_an=' + encodeURIComponent(du) : '') + '#may'; };
 const TEN = ['Lý thuyết', 'Câu tự đọc phim', '5 câu có phim'], ten_l = ['lý thuyết', 'câu tự đọc phim', '5 câu có phim'];
@@ -42,7 +46,8 @@ const macDinh = k => k === 1 ? KhungLam.trong() : {};
 function dat(m, html, lop = '') {
   man = m; KL = null; const g = $('#goc'); g.className = lop; g.innerHTML = html;
   apGD();
-  $('#h-buoc').hidden = !['lt', 'lam', 'p2'].includes(m);
+  const thi = ['lt', 'lam', 'p2'].includes(m);
+  $('#h-buoc').hidden = !thi; $('#gc-nut').hidden = !thi; if (!thi) { $('#gc-panel').hidden = true; $('#gc-nut').setAttribute('aria-expanded', 'false'); }
 }
 function veChu(m, tieu, chu, mascot = 'byakko_n', rong = 760) {
   dat(m, `<div class="mid"><div class="card giua" style="width:min(${rong}px,94vw)"><div style="display:flex;justify-content:center;margin-bottom:16px">${mas(mascot, 150)}</div><h1 class="ttl">${tieu}</h1><p class="sub">${chu}</p></div></div>`);
@@ -64,7 +69,7 @@ function veVao() {
   $('#v-ma').focus();
   const di = async () => {
     $('#v-loi').textContent = '';
-    try { const r = await APP.guiCoBao('vao', () => APP.api('ts_vao', {may, ma_hv: $('#v-ma').value.trim(), ma_vao: $('#v-vao').value.trim()})); tamTk = r.token; veXacNhan(r); }
+    try { const r = await APP.guiCoBao('vao', () => APP.api('ts_vao', {may, ma_hv: $('#v-ma').value.trim(), ma_vao: $('#v-vao').value.trim(), thiet_bi: APP.thietBi()})); tamTk = r.token; veXacNhan(r); }
     catch (e) { $('#v-loi').textContent = e.message; }
   };
   $('#goc [data-gui=vao]').onclick = di;
@@ -80,7 +85,7 @@ function veXacNhan(r) {
   $('#goc [data-gui=xn]').onclick = async () => {
     await vaoToanMH();   // phải nằm ngay trong lần bấm này thì trình duyệt mới cho toàn màn hình
     try {
-      const k = await APP.guiCoBao('xn', () => APP.api('ts_xac_nhan', {token: tamTk, dung: true}));
+      const k = await APP.guiCoBao('xn', () => APP.api('ts_xac_nhan', {token: tamTk, dung: true, thiet_bi: APP.thietBi()}));
       if (k.trang_thai === 'huy') { veVao(); return; }
       const mb = S.ma_buoi, tm = S.toanMH; xoaMay(); S.ma_buoi = mb; S.toanMH = tm; Object.assign(S, {token: k.token, ma_hv: r.ma_hv, ho_ten: r.ho_ten, tt: k.trang_thai}); luuMay();
       man = ''; lienTuc = 0; hoi();
@@ -90,25 +95,38 @@ function veXacNhan(r) {
 
 /* ---------- toàn màn hình, rời màn hình (O0 mục 7) ---------- */
 async function vaoToanMH() {
+  if (IPAD) { S.toanMH = false; luuMay(); return; }
   try { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) await Promise.race([el.requestFullscreen(), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* bị chặn: không theo dõi toàn màn hình */ }
   S.toanMH = !!document.fullscreenElement; luuMay();
+  /* Edge, Chrome: giữ phím Esc cho trang, nhấn Esc không còn làm thoát toàn màn hình */
+  try { if (S.toanMH && navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (e) { /* bỏ qua */ }
 }
-const R = {hid: document.hidden, mf: false, tu: 0, dang: false, ly: ''};
-const roiTong = () => (S.roiTong || 0) + (R.dang ? (Date.now() - R.tu) / 1000 : 0);
-const ra = () => R.hid || R.mf || (S.toanMH && !document.fullscreenElement);
+/* Chỉ tính là rời khi ở ngoài từ 2 giây trở lên (buổi thử 06/12: 195/220 lần thoát toàn màn hình dưới 3 giây, trung vị 1,2 giây). Chưa đủ 2 giây quay lại thì không gửi gì, không cộng giây. */
+const NGUONG_ROI = 2000;
+const R = {hid: document.hidden, mf: false, bat: 0, dang: false, ly: ''};   // bat: lúc bắt đầu ở ngoài; dang: đã đủ 2 giây, đã ghi nhận
+const roiTong = () => (S.roiTong || 0) + (R.dang ? (Date.now() - R.bat) / 1000 : 0);
+const ra = () => R.hid || R.mf || (S.toanMH && !IPAD && !document.fullscreenElement);
 const guiRoi = loai => { if (S.token) APP.api('ts_su_kien', {token: S.token, loai, ly_do: R.ly, tong_giay_may: Math.round(S.roiTong || 0)}, {im: true}).catch(() => {}); };
+function batRoi() {
+  R.dang = true; S.roiLan = (S.roiLan || 0) + 1; luuMay(); guiRoi('roi');
+  $('#phu-roi').innerHTML = `<div class="dim" role="alertdialog" aria-label="Bạn vừa rời màn hình thi"><div class="nb">${mas('suzaku_h', 80)}<div><h2>Bạn vừa rời màn hình thi</h2>
+    <p>Lần rời đã được ghi lại: <b id="roi-tin"></b>. Giám thị có thể xem. Hãy ở lại giao diện thi cho tới hết giờ.</p><button class="nut" id="roi-ok" type="button">Tôi đã hiểu, làm tiếp</button></div></div></div>`;
+  $('#roi-ok').onclick = async () => { await vaoToanMH(); $('#phu-roi').innerHTML = ''; roiKiem(); }; $('#roi-ok').focus();
+}
 function roiKiem() {
   const theo = S.token && S.tt === 'dang_lam' && ['lt', 'lam', 'p2'].includes(man), r = ra();
-  if (!theo) { if (R.dang) { S.roiTong = roiTong(); R.dang = false; luuMay(); } $('#phu-roi').innerHTML = ''; return; }
-  if (r && !R.dang) {
-    R.dang = true; R.tu = Date.now(); R.ly = R.hid ? 'an_trang' : R.mf ? 'mat_focus' : 'thoat_toan_man_hinh'; S.roiLan = (S.roiLan || 0) + 1; luuMay(); guiRoi('roi');
-    $('#phu-roi').innerHTML = `<div class="dim" role="alertdialog" aria-label="Bạn vừa rời màn hình thi"><div class="nb">${mas('suzaku_h', 80)}<div><h2>Bạn vừa rời màn hình thi</h2>
-      <p>Lần rời đã được ghi lại: <b id="roi-tin"></b>. Giám thị có thể xem. Hãy ở lại giao diện thi cho tới hết giờ.</p><button class="nut" id="roi-ok" type="button">Tôi đã hiểu, làm tiếp</button></div></div></div>`;
-    $('#roi-ok').onclick = async () => { await vaoToanMH(); $('#phu-roi').innerHTML = ''; roiKiem(); }; $('#roi-ok').focus();
-  } else if (!r && R.dang) { S.roiTong = roiTong(); R.dang = false; luuMay(); guiRoi('quay_lai'); }
+  if (!theo) { if (R.dang) { S.roiTong = roiTong(); R.dang = false; luuMay(); } R.bat = 0; $('#phu-roi').innerHTML = ''; return; }
+  if (r) {
+    if (!R.bat) { R.bat = Date.now(); R.ly = R.hid ? 'an_trang' : R.mf ? 'mat_focus' : 'thoat_toan_man_hinh'; }
+    if (!R.dang && Date.now() - R.bat >= NGUONG_ROI) batRoi();
+  } else if (R.bat) {
+    if (!R.dang && Date.now() - R.bat >= NGUONG_ROI) batRoi();   // trang bị tạm dừng nên bộ hẹn chưa kịp báo: tính bù khi quay lại
+    if (R.dang) { S.roiTong = roiTong(); R.dang = false; luuMay(); guiRoi('quay_lai'); }
+    R.bat = 0;
+  }
   const t = $('#roi-tin'); if (t) t.textContent = `lần ${S.roiLan || 1}, tổng ${Math.round(roiTong())} giây`;
 }
-document.addEventListener('visibilitychange', () => { R.hid = document.hidden; roiKiem(); });
+document.addEventListener('visibilitychange', () => { R.hid = document.hidden; if (document.hidden) guiHet(); roiKiem(); });
 window.addEventListener('blur', () => { R.mf = true; roiKiem(); });
 window.addEventListener('focus', () => { R.mf = false; roiKiem(); });
 document.addEventListener('fullscreenchange', roiKiem);
@@ -163,8 +181,8 @@ function capBuoc(k) {
 }
 function baoChuyen(k) {
   const ds = dsPhan(), i = ds.indexOf(k);
-  DAI.chuyen = `<div class="dai c" style="--c:#D4513A" role="status">${mas('suzaku_n', 48)}<div><b>Đã sang phần ${i + 1}/${ds.length} · ${TEN[k]}</b><span>Phần trước đã khóa và được gửi đi. Không quay lại được.</span></div></div>`;
-  setTimeout(() => { DAI.chuyen = ''; renderDai(); }, 6000);
+  DAI.chuyen = `<div class="dai c chuyen" style="--c:#D4513A" role="alert">${mas('suzaku_n', 56)}<div><b>Đã sang phần ${i + 1}/${ds.length} · ${TEN[k]}</b><span>Phần trước đã khóa và được gửi đi. Không quay lại được.</span></div></div>`;
+  setTimeout(() => { DAI.chuyen = ''; renderDai(); }, 8000);   // giữ ít nhất 5 giây
 }
 function renderDai() {
   const lam = ['lt', 'lam', 'p2'].includes(man) && S.tt === 'dang_lam', k = phanHT, con = lam && typeof k === 'number' ? hanS(k) - APP.bayGio() : null;
@@ -181,8 +199,9 @@ const capDai = renderDai;
 /* ---------- vào từng phần ---------- */
 function veLamPhan(k, chuyen) {
   if (k === 1 && !G.de) { veChu('het1', 'Phần này đã hết giờ', 'Máy chủ không còn phát phần này. Gọi giám thị.', 'kois_h'); return; }
+  GhiNhap.dat(may, S.ma_hv); GhiNhap.khoi();
   if (k === 0) veLT(); else if (k === 1) vaoLam(); else veP2();
-  capBuoc(k); if (chuyen) baoChuyen(k); renderDai();
+  gcNap(); capBuoc(k); if (chuyen) baoChuyen(k); renderDai();
 }
 function vaoLam() {
   dat('lam', '<div id="kl-host" style="height:100%"></div>', 'lam'); const g = $('#kl-host');   // host riêng: khung_lam gắn sự kiện vào host, không gắn vào #goc dùng chung
@@ -190,7 +209,7 @@ function vaoLam() {
     if (APP.bayGio() > S.han) return;
     const p = S.p[1]; p.tra_loi = tl; p.pb++; p.luc_uoc = APP.bayGio(); tdoi = Date.now(); luuMay(); hen(1);
   }});
-  $('#h-ten').textContent = S.ho_ten; $('#h-ma').textContent = S.ma_hv;
+  $('#h-ten').textContent = S.ho_ten; $('#h-ma').textContent = S.ma_hv; GhiNhap.veTat(g);
 }
 /* Trắc nghiệm một câu mỗi lần: k = 0 (lý thuyết, nền sáng) hay 2 (5 câu có phim). */
 const dsCau = k => k === 0 ? G.lt.cau : G.de2.cau;
@@ -202,33 +221,46 @@ function quizPhim() {
   const c = dsCau(2)[cur[2]]; $('#q-phim').innerHTML = '<div class="ph-host"></div>';   // host mới mỗi câu để không dồn sự kiện của bộ xem phim cũ
   Phim.tao($('#q-phim .ph-host'), {rong: c.rong, cao: c.cao, src: G.url[c.id], chiXem: true});
 }
+const chuThich = '<p class="chu-thich"><span><i class="ct on"></i>Đã chọn</span><span><i class="ct pv"></i>Còn phân vân</span><span><i class="ct cur"></i>Đang mở</span></p>';
 function quizBai(k) {
-  const ds = dsCau(k), n = ds.length, i = Math.min(cur[k], n - 1), c = ds[i], tl = S.p[k].tra_loi || {}, chon = ds.filter(x => tl[x.id]).length;
-  $('#q-bai').innerHTML = `<div class="stem"><small>${k === 0 ? 'Câu lý thuyết' : 'Câu có phim'} ${i + 1}/${n}</small>${esc(c.cau_dan)}</div>
-    <div class="opts" role="group" aria-label="Phương án">${c.phuong_an.map(([id, t], j) => `<button type="button" class="op${tl[c.id] === id ? ' on' : ''}" data-p="${id}" aria-pressed="${tl[c.id] === id}"><b>${'ABCDEF'[j]}</b>${esc(t)}</button>`).join('')}</div>
-    <div class="ft">${k === 0 ? '' : `<div class="nums" role="group" aria-label="Số câu">${ds.map((x, j) => `<button type="button" data-c="${j}" class="${tl[x.id] ? 'on' : ''}${j === i ? ' cur' : ''}" aria-label="Câu ${j + 1}${tl[x.id] ? ', đã chọn' : ''}"${j === i ? ' aria-current="true"' : ''}>${j + 1}</button>`).join('')}</div>`}
+  const ds = dsCau(k), n = ds.length, i = Math.min(cur[k], n - 1), c = ds[i], tl = S.p[k].tra_loi || {}, chon = ds.filter(x => tl[x.id]).length, pvOn = GhiNhap.pv(k, c.id);
+  $('#q-bai').innerHTML = `<div class="stem"><small>${k === 0 ? 'Câu lý thuyết' : 'Câu có phim'} ${i + 1}/${n}</small><span class="vb" data-zk="${k}:${c.id}:dan">${esc(c.cau_dan)}</span></div>
+    <div class="opts" role="group" aria-label="Phương án">${c.phuong_an.map(([id, t], j) => `<div role="button" tabindex="0" class="op${tl[c.id] === id ? ' on' : ''}" data-p="${id}" aria-pressed="${tl[c.id] === id}"><b>${'ABCDEF'[j]}</b><span class="vb" data-zk="${k}:${c.id}:${id}">${esc(t)}</span></div>`).join('')}</div>
+    <div class="pv-hang"><button type="button" class="pv-nut${pvOn ? ' on' : ''}" data-pv="1" aria-pressed="${pvOn}">${pvOn ? 'Đang phân vân · bấm để bỏ' : 'Tôi còn phân vân'}</button>${k === 0 ? '<span class="nho">Chỉ để nháp trên máy này, không ảnh hưởng điểm. Bôi chọn chữ để tô màu.</span>' : ''}</div>
+    <div class="ft">${k === 0 ? '' : `<div class="nums" role="group" aria-label="Số câu">${ds.map((x, j) => { const p = GhiNhap.pv(k, x.id); return `<button type="button" data-c="${j}" class="${tl[x.id] ? 'on' : ''}${p ? ' pv' : ''}${j === i ? ' cur' : ''}" aria-label="Câu ${j + 1}${tl[x.id] ? ', đã chọn' : ''}${p ? ', còn phân vân' : ''}"${j === i ? ' aria-current="true"' : ''}>${j + 1}${p ? '<span class="pvd" aria-hidden="true">?</span>' : ''}</button>`; }).join('')}</div>${chuThich}`}
       <div class="nav"><button class="nut phu nho" type="button" data-nav="-1"${i === 0 ? ' disabled' : ''}>‹ Câu trước</button><span class="mut" style="min-width:150px;text-align:center">Đã chọn ${chon}/${n} câu</span><button class="nut nho" type="button" data-nav="1"${i === n - 1 ? ' disabled' : ''}>Câu sau ›</button></div></div>`;
+  GhiNhap.veTat($('#q-bai'));
   if (k === 0) quizBang(ds, i, tl, chon);
 }
-/* Bảng 20 câu của phần lý thuyết: số câu và chữ đã chọn ("1 · B", "2 · —"), bấm để nhảy tới câu. */
+/* Bảng 20 câu của phần lý thuyết: số câu và chữ đã chọn ("1 · B", "2 · —"), bấm để nhảy tới câu. Ô còn phân vân có màu riêng và dấu ?. */
 function quizBang(ds, i, tl, chon) {
   $('#q-bang').innerHTML = `<h2>Bảng câu hỏi <small>đã chọn ${chon}/${ds.length}</small></h2><div class="bg-luoi">${ds.map((x, j) => {
-    const id = tl[x.id], ch = id ? 'ABCDEF'[x.phuong_an.findIndex(a => a[0] === id)] : '—';
-    return `<button type="button" data-c="${j}" class="bg-o${id ? ' on' : ''}${j === i ? ' cur' : ''}" aria-label="Câu ${j + 1}, ${id ? 'đã chọn ' + ch : 'chưa chọn'}"${j === i ? ' aria-current="true"' : ''}><span class="so">${j + 1}</span><span class="so">·</span><span class="ch">${ch}</span></button>`;
-  }).join('')}</div><p class="bg-ghi">Bấm một ô để nhảy tới câu đó. Ô viền vàng là câu đang mở.</p>`;
+    const id = tl[x.id], ch = id ? 'ABCDEF'[x.phuong_an.findIndex(a => a[0] === id)] : '—', p = GhiNhap.pv(0, x.id);
+    return `<button type="button" data-c="${j}" class="bg-o${id ? ' on' : ''}${p ? ' pv' : ''}${j === i ? ' cur' : ''}" aria-label="Câu ${j + 1}, ${id ? 'đã chọn ' + ch : 'chưa chọn'}${p ? ', còn phân vân' : ''}"${j === i ? ' aria-current="true"' : ''}><span class="so">${j + 1}</span><span class="so">·</span><span class="ch">${ch}</span>${p ? '<span class="pvd" aria-hidden="true">?</span>' : ''}</button>`;
+  }).join('')}</div>${chuThich}<p class="bg-ghi">Bấm một ô để nhảy tới câu đó.</p>`;
 }
 $('#goc').addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t || !['lt', 'p2'].includes(man)) return;
+  const t = e.target.closest('button,[data-p]'); if (!t || !['lt', 'p2'].includes(man)) return;
   const k = man === 'lt' ? 0 : 2, ds = dsCau(k), D = t.dataset;
+  if (D.pv !== undefined) { GhiNhap.pvDoi(k, ds[cur[k]].id); quizBai(k); return; }
   if (D.p !== undefined) {
+    if (!getSelection().isCollapsed) return;   // vừa bôi chọn chữ để tô màu, chưa phải chọn đáp án
     if (APP.bayGio() > hanS(k)) return;
     const c = ds[cur[k]], p = S.p[k], tl = Object.assign({}, p.tra_loi);
     if (tl[c.id] === D.p) delete tl[c.id]; else tl[c.id] = D.p;   // chạm lại phương án đã chọn thì bỏ chọn
     p.tra_loi = tl; p.pb++; p.luc_uoc = APP.bayGio(); tdoi = Date.now(); luuMay(); hen(k); quizBai(k);
+    if (e.detail === 0) { const q = $(`#q-bai [data-p="${D.p}"]`); if (q) q.focus(); }   // phím Enter, Space: giữ tiêu điểm
   } else if (D.c !== undefined || D.nav !== undefined) {
     cur[k] = D.c !== undefined ? +D.c : Math.max(0, Math.min(ds.length - 1, cur[k] + +D.nav)); quizBai(k); if (k === 2) quizPhim();
   }
 });
+
+$('#goc').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.op')) { e.preventDefault(); e.target.click(); } });
+
+/* ---------- ghi chú nháp: mỗi phần một ô, chỉ lưu trên máy ---------- */
+function gcNap() { const k = phanHT; if (typeof k !== 'number') return; $('#gc-ph').textContent = ten_l[k]; $('#gc-ta').value = GhiNhap.gc.doc(k); }
+$('#gc-nut').onclick = () => { const p = $('#gc-panel'); p.hidden = !p.hidden; $('#gc-nut').setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) { gcNap(); $('#gc-ta').focus(); } };
+$('#gc-ta').addEventListener('input', e => { if (typeof phanHT === 'number') GhiNhap.gc.luu(phanHT, e.target.value); });
 
 /* ---------- lưu tạm, gửi ---------- */
 const hen = k => { clearTimeout(timGui[k]); timGui[k] = setTimeout(() => gui(k, false), 2000); };
@@ -238,7 +270,7 @@ async function gui(k, cuoi) {
   if (!p.pb) { if (!cuoi) return; p.pb = 1; p.tra_loi = macDinh(k); p.luc_uoc = APP.bayGio(); }
   guiDang[k] = true; const pb = p.pb;
   try {
-    const r = await APP.api('ts_luu', {token: S.token, phan: k, pb, tra_loi: p.tra_loi || macDinh(k), luc_uoc: p.luc_uoc, cuoi: !!cuoi}, {im: true});
+    const r = await APP.api('ts_luu', {token: S.token, phan: k, pb, tra_loi: p.tra_loi || macDinh(k), luc_uoc: p.luc_uoc, cuoi: !!cuoi}, {im: true, giu: true});
     p.pb_nhan = Math.max(p.pb_nhan || 0, r.pb_nhan); p.nhan_luc = r.nhan_luc; if (cuoi && pb === p.pb) p.cuoi_ok = true; luuMay(); mat = false;
   } catch (e) {
     if (e.ma === 409 && e.du && e.du.den_muon) { S.den_muon[k] = true; luuMay(); }
@@ -248,7 +280,9 @@ async function gui(k, cuoi) {
     else mat = true;
   } finally { guiDang[k] = false; renderDai(); }
 }
-setInterval(() => { if (S.token) [0, 1, 2].forEach(k => { if ((S.p[k].pb_nhan || 0) < (S.p[k].pb || 0)) gui(k, false); }); }, 10000);
+function guiHet() { if (S.token) [0, 1, 2].forEach(k => { if ((S.p[k].pb_nhan || 0) < (S.p[k].pb || 0)) { clearTimeout(timGui[k]); gui(k, false); } }); }
+setInterval(guiHet, 10000);
+window.addEventListener('pagehide', guiHet);   // buổi tập 05/12: trang bị đẩy xuống nền thì bộ hẹn 2 giây không chạy, bản cuối thành bản đến muộn
 function chotPhan(k) {   // phần k hết giờ: khóa, ghi bản cuối, gửi
   const p = S.p[k];
   if (k === 1 && KL) { const tl = KL.lay(); if (JSON.stringify(tl) !== JSON.stringify(p.tra_loi)) { p.tra_loi = tl; p.pb++; p.luc_uoc = hanS(1) - 0.001; } KL.khoa(true); }
@@ -265,7 +299,8 @@ function capPhan() {
 
 /* ---------- các giao diện báo ---------- */
 function ngat(chu) {
-  xoaMay(); veChu('ngat', 'Bài đã chuyển sang máy khác', esc(chu) + '<br>Giao diện này sẽ trở về trạng thái chờ.', 'byakko_h');
+  const tieu = /thiết bị/.test(chu) ? 'Bài đã chuyển sang thiết bị khác' : 'Bài đã chuyển sang máy khác';
+  xoaMay(); veChu('ngat', tieu, (chu === tieu ? '' : esc(chu) + '<br>') + 'Giao diện này sẽ trở về trạng thái chờ.', 'byakko_h');
   $('#h-ten').textContent = ''; $('#h-ma').textContent = ''; setTimeout(() => { man = ''; lap1(); }, 8000);
 }
 function xuatBai() {
@@ -377,6 +412,8 @@ setInterval(() => {
   if (S.token && S.tt === 'dang_lam' && typeof k === 'number' && ['lt', 'lam', 'p2'].includes(man)) {
     const con = hanS(k) - APP.bayGio(); el.textContent = APP.dinh(Math.max(0, con)); el.className = 'dong-ho-chung' + (con <= 0 ? ' het' : con <= 60 ? ' sap' : '');
   } else { el.textContent = ''; el.className = 'dong-ho-chung'; }
+  const sap1 = S.token && S.tt === 'dang_lam' && typeof k === 'number' && ['lt', 'lam', 'p2'].includes(man) && hanS(k) - APP.bayGio() > 0 && hanS(k) - APP.bayGio() <= 60;
+  $('#vien-do').hidden = !sap1;   // viền đỏ suốt phút cuối của mỗi phần
   capPhan();
   if (S.token && G) for (const k of dsPhan()) {   // hết hạn mà chưa có bản cuối được nhận: gửi lại
     if (hanS(k) && APP.bayGio() > hanS(k) && !S.p[k].cuoi_ok && !S.den_muon[k] && Date.now() - cuoiThu[k] > 3000 && (S.tt === 'dang_lam' || S.tt === 'da_khoa')) { cuoiThu[k] = Date.now(); gui(k, true); }

@@ -53,21 +53,40 @@ const Phim = (() => {
     };
     const diem = e => { const r = goi.getBoundingClientRect(); return {x: Math.round((e.clientX - r.left) / r.width * rong), y: Math.round((e.clientY - r.top) / r.height * cao)}; };
     kp.addEventListener('wheel', e => { e.preventDefault(); const r = kp.getBoundingClientRect(); zoomTai(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+    /* Chuột: giữ nguyên. Cảm ứng (iPad): hai ngón phóng to và kéo cùng lúc, một ngón kéo phim (ở chế độ Đánh dấu, chạm nhanh vẫn đặt dấu). */
     let keo = null;
+    const ngon = new Map(), cam = e => e.pointerType === 'touch' || e.pointerType === 'pen';
+    let chum = null;   // thế hai ngón: khoảng cách và trung điểm lúc bắt đầu, cùng tx, ty, s lúc đó
+    const haiNgon = () => { const [a, b] = [...ngon.values()], r = kp.getBoundingClientRect(); return {d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top}; };
     kp.addEventListener('pointerdown', e => {
-      if (e.button !== 0) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       try { kp.setPointerCapture(e.pointerId); } catch (_) { /* con trỏ giả khi kiểm bằng mã */ }
+      ngon.set(e.pointerId, {x: e.clientX, y: e.clientY});
+      if (cam(e) && ngon.size === 2) { keo = null; tamVong = null; const h = haiNgon(); chum = {...h, s, tx, ty}; veLai(); return; }
+      if (ngon.size > 1) return;
       keo = {x: e.clientX, y: e.clientY, tx, ty, di: false, dau: diem(e)};
       if (che === 've_vong') { tamVong = {x: keo.dau.x, y: keo.dau.y, r: 0}; veLai(); }
     });
     kp.addEventListener('pointermove', e => {
+      if (ngon.has(e.pointerId)) ngon.set(e.pointerId, {x: e.clientX, y: e.clientY});
+      if (chum && ngon.size >= 2) {
+        const h = haiNgon(), moi = Math.max(0.1, Math.min(8, chum.s * h.d / chum.d)), wx = (chum.x - chum.tx) / chum.s, wy = (chum.y - chum.ty) / chum.s;
+        s = moi; tx = h.x - wx * moi; ty = h.y - wy * moi; veLai(); return;
+      }
       if (!keo) return;
       if (che === 've_vong') { const d = diem(e); tamVong.r = Math.round(Math.hypot(d.x - tamVong.x, d.y - tamVong.y)); veLai(); return; }
       const dx = e.clientX - keo.x, dy = e.clientY - keo.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) keo.di = true;
-      if (keo.di && che === 'xem') { tx = keo.tx + dx; ty = keo.ty + dy; veLai(); }
+      if (keo.di && (che === 'xem' || cam(e))) { tx = keo.tx + dx; ty = keo.ty + dy; veLai(); }
     });
+    const ngonLen = e => {   // nhấc ngón: hết thế hai ngón thì ngón còn lại tiếp tục kéo phim, không đặt dấu nhầm
+      ngon.delete(e.pointerId);
+      if (chum && ngon.size < 2) { chum = null; keo = null; const [c] = [...ngon.values()]; if (c && che !== 've_vong') keo = {x: c.x, y: c.y, tx, ty, di: true, dau: null}; return true; }
+      return false;
+    };
+    kp.addEventListener('pointercancel', e => { ngonLen(e); if (!chum) { keo = null; tamVong = null; veLai(); } });
     kp.addEventListener('pointerup', e => {
+      if (ngonLen(e)) return;
       if (!keo) return;
       const k = keo; keo = null;
       if (che === 've_vong') { const v = tamVong; tamVong = null; veLai(); if (v && v.r >= 3 && o.onVe) o.onVe(v.x, v.y, v.r); return; }

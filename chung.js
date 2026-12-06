@@ -23,7 +23,7 @@ const APP = (() => {
   const CUM = ['màn hình', 'toàn màn hình', 'giám thị', 'Giám thị', 'học viên', 'cửa sổ', 'đọc phim', 'lý thuyết', 'Lý thuyết', 'máy chủ', 'họ tên', 'mã vào đợt', 'Mã vào đợt', 'Mã học viên', 'đồng hồ',
     'thông báo', 'kết nối', 'Mất kết nối', 'Bài kéo dài', 'có phim', 'tự đọc phim', 'Câu tự đọc phim', 'Chờ giám thị', 'Tôi đã hiểu', 'Đúng là tôi', 'Không phải tôi', 'Đã tải', 'Đang tải',
     'Đã sẵn sàng', 'Chờ hiệu lệnh', 'Chờ đợt', 'Câu trước', 'Câu sau', 'Phóng to', 'Thu nhỏ', 'Đảo màu', 'Đánh dấu', 'Đặt lại', 'Độ sáng', 'Tương phản', 'Xuất bài', 'Vào đợt', 'Vào lại',
-    'Mở vào', 'Bắt đầu', 'Khóa đợt', 'cả CLB', 'bài làm', 'Bài làm', 'hết giờ', 'Hết giờ', 'gia hạn', 'Gia hạn', 'bản đến muộn', 'bài tạm', 'Phần \\d/\\d', 'Máy \\d+', 'Đợt \\d+', 'Câu \\d+', 'nhóm \\d+'];
+    'phân vân', 'Ghi chú', 'Tô màu', 'thiết bị', 'số dấu', 'Mở vào', 'Bắt đầu', 'Khóa đợt', 'cả CLB', 'bài làm', 'Bài làm', 'hết giờ', 'Hết giờ', 'gia hạn', 'Gia hạn', 'bản đến muộn', 'bài tạm', 'Phần \\d/\\d', 'Máy \\d+', 'Đợt \\d+', 'Câu \\d+', 'nhóm \\d+'];
   const RE = new RegExp('(' + [...CUM].sort((a, b) => b.length - a.length).join('|') + ')', 'g');
   const giuTu = root => {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
@@ -50,11 +50,19 @@ const APP = (() => {
   }
   const chonGD = v => { gdTam = v; try { localStorage.setItem(KEY_GD, v); } catch (e) { /* bỏ qua */ } };
 
+  /* ---- mã thiết bị: ngẫu nhiên 16 ký tự hex, mỗi trình duyệt một mã, để máy chủ nhận ra hai thiết bị cùng vào một bài ---- */
+  let tbTam = '';
+  const thietBi = () => {
+    try { let v = localStorage.getItem('xq_thiet_bi'); if (!/^[0-9a-f]{16}$/.test(v || '')) { v = tbMoi(); localStorage.setItem('xq_thiet_bi', v); } return v; }
+    catch (e) { return tbTam || (tbTam = tbMoi()); }   // không lưu được: giữ trong bộ nhớ trang
+  };
+  const tbMoi = () => { const b = new Uint8Array(8); (window.crypto || {getRandomValues: x => x.forEach((_, i) => { x[i] = Math.random() * 256; })}).getRandomValues(b); return [...b].map(x => x.toString(16).padStart(2, '0')).join(''); };
+
   /* ---- gọi hàm ---- */
   const CHAM = 'Mạng chậm, máy chủ chưa trả lời. App vẫn đang chờ, đừng bấm lại.';
   const loiMang = (gui, het) => Object.assign(new Error(het ? 'Máy chủ chưa trả lời sau 20 giây. Kiểm tra mạng rồi thử lại.'
     : gui ? 'Chưa gửi được: máy không nối được máy chủ. Kiểm tra mạng.' : 'Không nối được máy chủ. Kiểm tra mạng.'), {ma: 0});
-  /* api('ts_tt', {…}) → kết quả; lỗi nghiệp vụ (có "ma") ném Error có e.ma, e.du. tuyChon: im (không báo chậm, không báo "đang gửi"), chiPhi (ms) */
+  /* api('ts_tt', {…}) → kết quả; lỗi nghiệp vụ (có "ma") ném Error có e.ma, e.du. tuyChon: im (không báo chậm, không báo "đang gửi"), chiPhi (ms), giu (keepalive: gửi xong cả khi trang bị ẩn, thân ≤ 64 KB) */
   async function api(ten, than = {}, tuyChon = {}) {
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const het = ctl && setTimeout(() => ctl.abort(), tuyChon.chiPhi || 20000);
@@ -66,7 +74,7 @@ const APP = (() => {
       else {
         const CH = window.CAU_HINH;
         if (!CH || !CH.url) throw Object.assign(new Error('Chưa cài địa chỉ máy chủ cho dự án này (cau_hinh.js).'), {ma: 0});
-        const r = await fetch(`${CH.url}/rest/v1/rpc/${ten}`, {method: 'POST', headers: {'Content-Type': 'application/json', apikey: CH.khoa}, body: JSON.stringify({d: than}), signal: ctl ? ctl.signal : undefined});
+        const r = await fetch(`${CH.url}/rest/v1/rpc/${ten}`, {method: 'POST', headers: {'Content-Type': 'application/json', apikey: CH.khoa}, body: JSON.stringify({d: than}), signal: ctl ? ctl.signal : undefined, keepalive: !!tuyChon.giu});
         if (!r.ok) throw Object.assign(new Error('Lỗi máy chủ'), {ma: 500});
         d = await r.json();
       }
@@ -164,7 +172,6 @@ const APP = (() => {
       document.body.append(l); giuTu(l);
       const dong = v => { l.remove(); xong(v); };
       l.querySelector('[data-huy]').onclick = () => dong(null);
-      l.onkeydown = e => { if (e.key === 'Escape') dong(null); };
       l.querySelector('[data-ok]').onclick = () => dong(Object.fromEntries([...l.querySelectorAll('input')].map(i => [i.dataset.k, i.type === 'number' ? +i.value : i.value])));
       (l.querySelector('input') || l.querySelector('[data-ok]')).focus();
     });
@@ -180,9 +187,8 @@ const APP = (() => {
       const dong = v => { l.remove(); xong(v); };
       l.querySelector('[data-huy]').onclick = () => dong(false);
       l.querySelector('[data-ok]').onclick = () => dong(true);
-      l.onkeydown = e => { if (e.key === 'Escape') dong(false); };
       l.querySelector('[data-huy]').focus();
     });
   }
-  return {$, $$, esc, h2, hhmm, hhmmss, api, tsPhim, bayGio, ghiGio, dinh, bao, tatBao, nutGui, guiCoBao, layTk, datTk, canPin, nv, hoi, xacNhan, mas, giuTu, tuGiuTu, lienKet, thuongHieu, nutGD, apGD, chonGD, get tk() { return TK; }};
+  return {$, $$, esc, h2, hhmm, hhmmss, api, tsPhim, bayGio, ghiGio, dinh, bao, tatBao, nutGui, guiCoBao, layTk, datTk, canPin, nv, hoi, xacNhan, mas, giuTu, tuGiuTu, lienKet, thietBi, thuongHieu, nutGD, apGD, chonGD, get tk() { return TK; }};
 })();

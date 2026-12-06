@@ -102,7 +102,7 @@
       if (!k && !mo) return L(423, 'Đợt chưa mở');
       if (!mo && String(d.ma_vao) !== ST.dt[k].ma_vao) return L(403, 'Mã vào đợt không đúng');
       const may = pad2(d.may); if (mayBan(may, ma)) return L(409, 'Máy này đang có người khác');
-      ST.ll[may] = g; const tk = ngau(24); ST.tam[tk] = {ma_hv: ma, may, dot: k, het: g + 120, mo: !!mo};
+      ST.ll[may] = g; const tk = ngau(24); ST.tam[tk] = {ma_hv: ma, may, dot: k, het: g + 120, mo: !!mo, tb: String(d.thiet_bi || '')};
       return {token: tk, ho_ten: hoTen(ma), ma_hv: ma};
     },
     ts_xac_nhan(d) {
@@ -110,13 +110,18 @@
       delete ST.tam[d.token]; if (!d.dung) return {trang_thai: 'huy'};
       const tk = ngau(24); let b = bai(t.ma_hv); ST.tk[tk] = {ma_hv: t.ma_hv, may: t.may};
       if (b && t.mo) {   // bài mở lại
-        const m = b.mo_lai; b.tt = 'dang_lam'; b.token = tk; b.may = t.may; b.keo_dai = false; datMoc(b, g, g, [m.p0, m.p1, m.p2], [0, 2, 1].filter(k => [m.p0, m.p1, m.p2][k] > 0)); b.mo_lai = null; ghi('mo_lai_vao', {ma_hv: b.ma_hv, may: t.may});
+        const m = b.mo_lai; b.tb = t.tb; b.tt = 'dang_lam'; b.token = tk; b.may = t.may; b.keo_dai = false; datMoc(b, g, g, [m.p0, m.p1, m.p2], [0, 2, 1].filter(k => [m.p0, m.p1, m.p2][k] > 0)); b.mo_lai = null; ghi('mo_lai_vao', {ma_hv: b.ma_hv, may: t.may});
         return {token: tk, trang_thai: 'dang_lam'};
       }
-      if (b) { b.token = tk; b.may = t.may; ghi('ts_tiep', {ma_hv: b.ma_hv, may: t.may}); return {token: tk, trang_thai: b.tt}; }
+      /* cùng mã, cùng số máy, khác thiết bị: chờ giám thị duyệt (yêu cầu doi_may có may = may_cu); duyệt xong thiết bị cũ nhận lệnh ngắt */
+      if (b && b.tb && t.tb && b.tb !== t.tb && b.may === t.may && ['da_vao', 'dang_lam'].includes(b.tt)) {
+        const y = {id: ++ST.sdt, loai: 'doi_may', ma_hv: b.ma_hv, may: t.may, may_cu: b.may, dot: b.dot, token: tk, tb: t.tb, luc: g, tt: 'cho'}; ST.yc.push(y); ST.tk[tk].yc = y.id; ghi('yc_moi', {id: y.id, ma_hv: b.ma_hv, loai: 'doi_may'});
+        return {token: tk, trang_thai: 'cho_duyet'};
+      }
+      if (b) { b.token = tk; b.may = t.may; b.tb = t.tb || b.tb; ghi('ts_tiep', {ma_hv: b.ma_hv, may: t.may}); return {token: tk, trang_thai: b.tt}; }
       const dt = ST.dt[t.dot];
       if (dt.tt === 'dang_lam') { const y = {id: ++ST.sdt, loai: 'vao_muon', ma_hv: t.ma_hv, may: t.may, dot: t.dot, token: tk, luc: g, tt: 'cho'}; ST.yc.push(y); ST.tk[tk].yc = y.id; ghi('yc_moi', {id: y.id, ma_hv: t.ma_hv}); return {token: tk, trang_thai: 'cho_duyet'}; }
-      b = ST.bai[t.ma_hv] = moiBai(t.ma_hv, t.dot, t.may, tk); ghi('vao', {ma_hv: t.ma_hv, dot: t.dot, may: t.may});
+      b = ST.bai[t.ma_hv] = moiBai(t.ma_hv, t.dot, t.may, tk); b.tb = t.tb; ghi('vao', {ma_hv: t.ma_hv, dot: t.dot, may: t.may});
       return {token: tk, trang_thai: 'da_vao'};
     },
     ts_tt(d) {
@@ -124,7 +129,7 @@
       if (!d.token) { const k = dotHien(); return {gio: g, ma_buoi: 'XQ2627-GIA-LAP', dot: k ? {so: k, trang_thai: ST.dt[k].tt} : null,
         may_thi: 25, may_du_phong: ['26', '27'], may_dang_dung: []}; }   // như 0006: số máy cho trang chọn máy
       const info = tkTs(d.token); if (!info) return L(401, 'Phiên không còn, nhập lại mã');
-      if (info.ngat) return {gio: g, lenh: 'ngat', ghi_chu: 'Bài đã chuyển sang máy ' + info.ngat};
+      if (info.ngat) return {gio: g, lenh: 'ngat', ghi_chu: info.ngat};
       const r = {gio: g, ma_buoi: 'XQ2627-GIA-LAP', ma_hv: info.ma_hv, ho_ten: hoTen(info.ma_hv), may: info.may};
       const yc = info.yc && ST.yc.find(y => y.id === info.yc);
       if (yc && yc.tt === 'cho') return {...r, dot: {so: yc.dot, trang_thai: ST.dt[yc.dot].tt}, bai: {trang_thai: 'cho_duyet'}};
@@ -207,7 +212,7 @@
         h.can_xu_ly = false; luoi.push(h);
       }
       const keo = Object.values(ST.bai).filter(b => b.keo_dai && b.tt === 'dang_lam').map(b => ({dot: b.dot, may: b.may, ma_hv: b.ma_hv, ho_ten: hoTen(b.ma_hv), han: b.han}));
-      const yeu_cau = ST.yc.filter(y => y.tt === 'cho').map(y => ({id: y.id, loai: y.loai, ma_hv: y.ma_hv, ho_ten: hoTen(y.ma_hv), may: y.may, may_cu: null, dot: y.dot, luc: y.luc}));
+      const yeu_cau = ST.yc.filter(y => y.tt === 'cho').map(y => ({id: y.id, loai: y.loai, ma_hv: y.ma_hv, ho_ten: hoTen(y.ma_hv), may: y.may, may_cu: y.may_cu || null, dot: y.dot, luc: y.luc}));
       const ai = ST.dk && ST.nv[ST.dk];
       return {gio: g, buoi: 'XQ2627-GIA-LAP', dot_hien: hien, dots, luoi, yeu_cau, chua_vao: [], dk: {ai: ai ? ai.ten : null, la_toi: ST.dk === d.token}, san_sang: kh ? {so: kh, co_nguoi: co, san_sang: san} : null, nguong_roi_giay: CF.nguong, keo_dai: keo};
     },
@@ -262,6 +267,11 @@
       if (l === 'duyet') {
         const y = ST.yc.find(z => z.id === d.yeu_cau && z.tt === 'cho'); if (!y) return L(404, 'Không có yêu cầu này');
         if (!d.dong_y) { y.tt = 'tu_choi'; ghi('duyet', {yc: y.id, dong_y: false, ai: nv.ten}); return L(409, 'Đã từ chối yêu cầu'); }
+        if (y.loai === 'doi_may') {   // bài chuyển sang thiết bị mới, thiết bị cũ bị ngắt
+          const bc = bai(y.ma_hv); if (!bc) return L(404, 'Không có bài'); y.tt = 'dong_y';
+          if (ST.tk[bc.token]) ST.tk[bc.token].ngat = 'Bài đã chuyển sang thiết bị khác';
+          bc.token = y.token; bc.tb = y.tb; ghi('duyet', {yc: y.id, dong_y: true, ai: nv.ten}); return {ok: true};
+        }
         y.tt = 'dong_y'; const b = ST.bai[y.ma_hv] = moiBai(y.ma_hv, y.dot, y.may, y.token); b.tt = 'dang_lam'; datMoc(b, g, d.gio_rieng ? g : ST.dt[y.dot].bat_dau);
         if (!d.gio_rieng) { const t = ST.dt[y.dot]; b.thu_tu = t.thu_tu; b.han0 = t.han0; b.han = t.han; b.han2 = t.han2; } ghi('duyet', {yc: y.id, dong_y: true, gio_rieng: !!d.gio_rieng, ai: nv.ten}); return {ok: true};
       }
