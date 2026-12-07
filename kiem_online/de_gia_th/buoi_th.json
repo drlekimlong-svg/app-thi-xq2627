@@ -1,0 +1,27 @@
+{
+  "phut_l1": 10,
+  "phut_l2": 15,
+  "an_han_giay": 30,
+  "phim": [
+    "TH1",
+    "TH2",
+    "TH3"
+  ],
+  "buoi": [
+    {
+      "ma": "XQ2627-TH-GIA1",
+      "ten": "Buổi thực hành giả 1",
+      "ngay": "2026-12-15"
+    },
+    {
+      "ma": "XQ2627-TH-GIA2",
+      "ten": "Buổi thực hành giả 2",
+      "ngay": "2026-12-16"
+    },
+    {
+      "ma": "XQ2627-TH-GIA3",
+      "ten": "Buổi thực hành giả 3",
+      "ngay": "2026-12-17"
+    }
+  ]
+}

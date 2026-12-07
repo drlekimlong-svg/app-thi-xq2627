@@ -1,0 +1,37 @@
+{
+  "phien_ban": "0.1",
+  "barem": {"a": 2.5, "b": 2.5, "c": 2.0, "d_may": 2.0, "d_tay": 1.0},
+  "gioi_han": {"so_dau": 5, "so_viec": 3, "so_chua_tra_loi": 2, "ket_luan_ky_tu": 400},
+  "tang_a": [
+    {"id": "a1",  "buoc": "2. Tư thế", "hoi": "Tư thế", "lua_chon": [["dung", "Đứng"], ["nam", "Nằm"], ["nghieng_trai", "Nằm nghiêng trái (tia ngang)"]]},
+    {"id": "a2",  "buoc": "2. Chất lượng", "hoi": "Thấy hết vòm hoành", "lua_chon": [["co", "Có"], ["khong", "Không"]]},
+    {"id": "a3",  "buoc": "3. Hơi trong lòng ruột", "hoi": "Quai giãn", "lua_chon": [["khong_co", "Không có"], ["ruot_non", "Ruột non"], ["dai_trang", "Đại tràng"], ["ca_hai", "Cả hai"]]},
+    {"id": "a4",  "buoc": "3.", "hoi": "Đường kính quai giãn lớn nhất", "lua_chon": [["duoi_3", "Dưới 3 cm"], ["3_6", "3–6 cm"], ["6_9", "6–9 cm"], ["tren_9", "Trên 9 cm"]]},
+    {"id": "a5",  "buoc": "3.", "hoi": "Hơi ở đại tràng, trực tràng", "lua_chon": [["binh_thuong", "Bình thường"], ["it", "Ít"], ["khong_co", "Không có"]]},
+    {"id": "a6",  "buoc": "4. Mực nước–hơi", "hoi": "Mực nước–hơi có đặc điểm gợi ý tắc cơ học (độ rộng, chênh độ cao trong cùng quai)", "lua_chon": [["co", "Có"], ["khong", "Không"], ["khong_danh_gia", "Không đánh giá được trên phim này"]]},
+    {"id": "a7",  "buoc": "5. Hơi ngoài lòng ruột", "hoi": "Hơi tự do", "lua_chon": [["co", "Có"], ["khong", "Không"], ["khong_loai_tru", "Không loại trừ được trên tư thế này"]]},
+    {"id": "a8",  "buoc": "5.", "hoi": "Hơi trong thành ruột, đường mật, tĩnh mạch cửa", "lua_chon": [["co", "Có"], ["khong", "Không"]]},
+    {"id": "a9",  "buoc": "6. Các phần còn lại", "hoi": "Vôi hóa, cản quang, dụng cụ, ống thông", "lua_chon": [["khong", "Không"], ["co", "Có, đánh dấu ở tầng b"]]},
+    {"id": "a10", "buoc": "6.", "hoi": "Vùng bẹn – đùi", "lua_chon": [["binh_thuong", "Bình thường"], ["bat_thuong", "Bất thường, đánh dấu ở tầng b"], ["khong_thay", "Phim không thấy vùng này"]]}
+  ],
+  "nhan_dau": [["quai_non_gian", "Quai ruột non giãn"], ["nep_van", "Nếp van ngang hết khẩu kính"], ["haustra", "Ngấn haustra"],
+               ["muc_chenh", "Mực nước–hơi chênh độ cao trong cùng quai"], ["muc_rong", "Mực nước–hơi rộng"],
+               ["dt_khong_hoi", "Đại tràng, trực tràng không có hơi"], ["manh_trang_gian", "Manh tràng giãn"], ["chu_u_nguoc", "Quai giãn hình chữ U ngược"],
+               ["hoi_tu_do", "Hơi tự do dưới hoành"], ["rigler", "Dấu Rigler"], ["hoi_duong_mat", "Hơi đường mật"],
+               ["ong_thong_sai", "Ống thông sai vị trí"], ["quai_ben", "Quai ruột vùng bẹn"], ["voi_hoa", "Vôi hóa, sỏi cản quang"]],
+  "van_de": [["tac_non", "Tắc ruột non cơ học"], ["tac_chua_xd", "Tắc ruột, chưa xác định đoạn"], ["tac_dt", "Tắc đại tràng cơ học"],
+             ["xoan_sigma", "Xoắn đại tràng sigma"], ["gia_tac_dt", "Giả tắc đại tràng"], ["liet_ruot", "Liệt ruột"], ["thung", "Thủng tạng rỗng"],
+             ["thoat_vi_ket", "Thoát vị kẹt"], ["khong_du", "Phim không đủ để kết luận"], ["khong_benh_ly", "Phim không có dấu hiệu bệnh lý ruột"]],
+  "tin_cay": [["ro", "Gợi ý rõ"], ["can_xac_nhan", "Gợi ý, cần xác nhận"], ["khong_xd", "Không xác định được trên phim"]],
+  "chua_tra_loi": [["that_nghet", "Có thắt nghẹt, thiếu máu ruột không"], ["nguyen_nhan", "Nguyên nhân tắc"], ["quai_kin", "Có quai kín không"],
+                   ["thung", "Có thủng không"], ["vi_tri", "Vị trí tắc chính xác"], ["khong_co", "Không có điều gì"]],
+  "viec": [["bao_ngoai", "Báo ngay bác sĩ ngoại khoa"], ["ct_co_cq", "CT bụng – chậu có tiêm cản quang tĩnh mạch"], ["ct_khong_cq", "CT bụng không tiêm cản quang"],
+           ["xq_bo_sung", "X-quang ngực đứng hoặc bụng nằm nghiêng trái"], ["giai_ap", "Nhịn ăn, giải áp qua ống thông mũi – dạ dày, truyền dịch"],
+           ["chinh_ong", "Điều chỉnh lại ống thông"], ["uong_cq", "Uống thuốc cản quang tan trong nước rồi chụp theo dõi"], ["thao_xoan", "Tháo xoắn qua nội soi"],
+           ["mo_ngay", "Mổ cấp cứu ngay, không cần thăm dò thêm"], ["thut_thao", "Thụt tháo hoặc thuốc nhuận tràng"], ["cho_ve", "Cho về, hẹn tái khám"]],
+  "mau_thuan": [
+    {"o": "a7", "chon": ["khong"], "nhan": "hoi_tu_do", "mo_ta": "Chọn không có hơi tự do nhưng đặt dấu hơi tự do"},
+    {"o": "a3", "chon": ["khong_co"], "nhan": "quai_non_gian", "mo_ta": "Chọn không có quai giãn nhưng đặt dấu quai ruột non giãn"},
+    {"o": "a10", "chon": ["binh_thuong", "khong_thay"], "nhan": "quai_ben", "mo_ta": "Vùng bẹn bình thường hoặc không thấy nhưng đặt dấu quai vùng bẹn"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "ma_buoi": "XQ2627-TH-GIA",
+  "ngay": "2026-12-15",
+  "giay_lam": 600,
+  "an_han_giay": 30,
+  "may_thi": 1,
+  "may_du_phong": [],
+  "dot": [
+    {
+      "so": 1,
+      "nhom": 1,
+      "de": "TH1",
+      "gio": "07:30"
+    },
+    {
+      "so": 2,
+      "nhom": 2,
+      "de": "TH2",
+      "gio": "08:30"
+    },
+    {
+      "so": 3,
+      "nhom": 3,
+      "de": "TH3",
+      "gio": "09:30"
+    }
+  ]
+}
