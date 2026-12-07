@@ -20,6 +20,7 @@
 .luoi-may button.cu{border-color:var(--gold)}
 .nhan-du-an{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--gold);color:var(--goldink);font-weight:700;font-size:14px}
 @media (max-width:820px){.vai{grid-template-columns:1fr}}
+.vai.hai{grid-template-columns:repeat(2,1fr)}@media (max-width:820px){.vai.hai{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="cuon">
@@ -40,14 +41,30 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-gd]'
 APP.apGD('toi');
 APP.tuGiuTu(document.body);
 
-function dauTrang(phu) {
+function dauTrang(phu, tieu = 'Lượng giá thực hành X-quang bụng', coBuoi = true) {
   const thu = window.CAU_HINH && window.CAU_HINH.ten === 'thu';
   return `<div class="tieu"><img class="lg-t" src="img/logo_trang.png" alt="Logo CLB Ngoại khoa Trưng Vương"><img class="lg-s" src="img/logo_mau.png" alt="">
     <div><p class="sub" style="font-size:17px;margin:0">CLB Ngoại khoa Trưng Vương</p>
-    <h1 class="ttl" style="margin:2px 0 4px">Lượng giá thực hành X-quang bụng</h1>
-    <p class="sub" style="font-size:17px;margin:0">${esc(TT && TT.ma_buoi || 'XQ2627')}${thu ? ' · <span class="nhan-du-an">Dự án thử</span>' : ''}${phu ? ' · ' + phu : ''}</p></div></div>`;
+    <h1 class="ttl" style="margin:2px 0 4px">${esc(tieu)}</h1>
+    <p class="sub" style="font-size:17px;margin:0">${coBuoi ? esc(TT && TT.ma_buoi || 'XQ2627') : 'XQ2627'}${thu ? ' · <span class="nhan-du-an">Dự án thử</span>' : ''}${phu ? ' · ' + phu : ''}</p></div></div>`;
 }
 
+function veDau() {
+  clearTimeout(hen);
+  $('#goc').innerHTML = `<div class="vao">${dauTrang('', 'Tập huấn X-quang bụng 2026–2027', false)}
+    <div class="vai hai">
+      <a class="chinh" href="#thuc_hanh"><b>Buổi thực hành · 15, 17, 19/12</b><span>Đọc phim theo nhóm, hai lượt mỗi phim, có đáp án sau lượt 2. Không tính điểm.</span></a>
+      <a href="#luong_gia"><b>Buổi lượng giá · sáng 26/12</b><span>Làm bài lượng giá trên máy thi: thí sinh, giám thị, quản lý.</span></a>
+    </div></div>`;
+}
+function veTH() {
+  clearTimeout(hen);
+  $('#goc').innerHTML = `<div class="vao">${dauTrang('Buổi thực hành', 'Buổi thực hành X-quang bụng', false)}
+    <div class="vai hai">
+      <a class="chinh" href="${esc(lk('thuc_hanh.html', {du_an: 'thu'}))}"><b>Học viên</b><span>Nhập mã học viên và mã vào buổi để đọc phim.</span></a>
+      <a href="${esc(lk('quan_tri_th.html', {du_an: 'thu'}))}"><b>Quản trị phòng</b><span>Mở buổi, bấm nhịp từng phim, mở đáp án, mở màn chiếu. Cần PIN thực hành.</span></a>
+    </div><p><a class="nut phu nho" style="text-decoration:none" href="#">Về trang đầu</a></p></div>`;
+}
 function veVai() {
   clearTimeout(hen);
   $('#goc').innerHTML = `<div class="vao">${dauTrang('')}
@@ -58,6 +75,7 @@ function veVai() {
     </div>
     <div class="card" style="display:flex;gap:22px;align-items:center;padding:20px 28px">${mas('genbu_n', 88)}
       <div><b style="font-size:19px">Trước khi thi</b><p class="goi-y" style="margin:6px 0 0">Mở bằng Edge cửa sổ InPrivate (Ctrl + Shift + N), bấm toàn màn hình (F11). Mỗi máy một số, không hai người dùng chung một số máy.</p></div></div>
+    <p><a class="nut phu nho" style="text-decoration:none" href="#">Về trang đầu</a></p>
   </div>`;
 }
 
@@ -67,7 +85,7 @@ function veMay() {
   const ds = Array.from({length: n}, (_, i) => String(i + 1).padStart(2, '0'));
   $('#goc').innerHTML = `<div class="vao">${dauTrang('Thí sinh')}
     <div class="card" style="padding:24px 30px">
-      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><h2 style="margin:0;font-size:24px">Bạn đang ngồi ở máy số mấy?</h2><span class="sp" style="flex:1"></span><a class="nut phu nho" href="#">Quay lại</a></div>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><h2 style="margin:0;font-size:24px">Bạn đang ngồi ở máy số mấy?</h2><span class="sp" style="flex:1"></span><a class="nut phu nho" href="#luong_gia">Quay lại</a></div>
       <p class="goi-y" style="margin:8px 0 0">Số máy dán trên bàn. Chọn đúng số đó; mỗi số chỉ một người.</p>
       ${n ? `<div class="luoi-may">${ds.map(o).join('')}</div>` : '<p class="mau-do" style="margin-top:14px">Chưa tải được danh sách máy. Kiểm tra mạng rồi tải lại trang.</p>'}
       ${dp.length ? `<h3 style="margin:18px 0 0;font-size:19px">Máy dự phòng</h3><p class="goi-y" style="margin:4px 0 0">Chỉ dùng khi giám thị bảo chuyển sang.</p><div class="luoi-may">${dp.map(o).join('')}</div>` : ''}
@@ -97,8 +115,13 @@ document.addEventListener('click', async e => {
 });
 
 async function taiTT() { try { TT = await APP.api('ts_tt', {}, {im: true}); } catch (e) { /* giữ bản cũ; veMay báo nếu chưa có */ } }
-const dinhTuyen = () => (location.hash === '#may' ? veMay : veVai)();
+/* Trang đầu và trang buổi thực hành không gọi máy chủ; #luong_gia là trang vào cũ, #may chọn số máy. */
+function dinhTuyen() {
+  const h = location.hash;
+  if (h !== '#may' && h !== '#luong_gia') { (h === '#thuc_hanh' ? veTH : veDau)(); return; }
+  if (!TT) { if (h === '#may') $('#goc').innerHTML = '<div class="vao"><p class="goi-y">Đang tải danh sách máy…</p></div>'; else veVai(); taiTT().then(() => { if (location.hash === h) dinhTuyen(); }); return; }
+  (h === '#may' ? veMay : veVai)();
+}
 window.addEventListener('hashchange', dinhTuyen);
-veVai();
-taiTT().then(dinhTuyen);
+dinhTuyen();
 </script></body></html>

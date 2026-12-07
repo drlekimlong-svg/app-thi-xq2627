@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị phòng thực hành</title>
+<link rel="stylesheet" href="chung.css?v=20261206a">
+<style>
+.chia-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.thanh-ti-le{display:inline-block;height:12px;background:var(--red-txt);border-radius:6px;vertical-align:middle;max-width:100%}.thanh-ti-le.dat{background:var(--teal)}
+.bang tr.tot td{background:rgba(95,196,188,.18)}.bang tr.xau td{background:rgba(226,93,74,.18)}
+.q-the{border:2px solid var(--teal);border-radius:20px;background:var(--panel);padding:14px 28px;margin:0;display:flex;gap:30px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.q-the h2{margin:0;font-size:30px;font-variant-numeric:tabular-nums}
+.q-ma{font-size:60px;font-weight:800;letter-spacing:.2em;color:var(--teal);font-variant-numeric:tabular-nums;line-height:1.1}
+.q-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.q-luoi div{background:var(--panel2);border-radius:14px;padding:12px 16px}.q-luoi b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+.q-nut-chinh{min-height:64px;font-size:22px;padding:0 34px}
+.q-phut{width:92px;min-height:48px;font-size:22px;text-align:center;border-radius:12px;border:2px solid var(--ctl);background:var(--bg);color:var(--ink)}
+.q-buoi{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.q-buoi:first-of-type{border-top:0}
+.c-lon{font-size:150px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.c-ma{font-size:200px;font-weight:800;letter-spacing:.18em;color:var(--teal);line-height:1}
+#c-nd .khung{padding:12px 18px;border-radius:14px}#c-nd h2{margin:0 0 4px;font-size:26px}#c-nd .bang{font-size:18px}
+.c-dau{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+</style>
+</head>
+<body class="cuon">
+<div class="dau-app" id="dau"><b id="h-tt" style="font-size:19px"></b><span class="gian" style="flex:1"></span><span class="mut" id="h-buoi"></span><span id="h-gd"></span></div>
+<main id="goc"></main>
+<script>
+/* Quản trị phòng và màn chiếu luôn chạy trên dự án thử: thiếu ?du_an=thu thì thêm và tải lại, trước khi nạp cau_hinh.js. */
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('du_an') !== 'thu') { q.set('du_an', 'thu'); window.__CHUYEN = 1; location.replace(location.pathname + '?' + q); return; }
+  ['cau_hinh.js?v=20261206a', 'chung.js?v=20261206a', 'phim.js?v=20261206a', 'doi_chieu_th.js?v=20261207th', 'tong_hop_th.js?v=20261207th', 'sua_phim_th.js?v=20261207th']
+    .forEach(function (s) { document.write('<script src="' + s + '"><\/script>'); });
+})();
+</script>
+<script>
+'use strict';
+if (!window.__CHUYEN) (function () {
+const {$, esc, mas} = APP;
+const CHIEU = new URLSearchParams(location.search).get('chieu') === '1';
+const KEY = 'xq_th_qt', SO_PHIM = 3;
+const TT_BUOI = {chua_mo: 'Chưa mở', mo: 'Đang mở', xong: 'Đã kết thúc'};
+let TK = '', D = null, mat = false, sigCu = '', hen = null, dung = false;
+const doc = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const ghi = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { /* bỏ qua */ } };
+$('#dau').insertAdjacentHTML('afterbegin', APP.thuongHieu()); $('#h-gd').innerHTML = APP.nutGD();
+document.addEventListener('click', e => { const b = e.target.closest('[data-gd]'); if (b) { APP.chonGD(b.dataset.gd); APP.apGD('toi'); } });
+APP.apGD('toi'); APP.tuGiuTu(document.body);
+$('#h-tt').textContent = CHIEU ? 'Màn chiếu · Buổi thực hành' : 'Quản trị phòng thực hành';
+
+/* ---------- đăng nhập ---------- */
+function veDangNhap(loi = '') {
+  dung = true; clearTimeout(hen); sigCu = '';
+  if (CHIEU) { $('#goc').innerHTML = `<div class="mid"><div class="card giua" style="width:min(720px,94vw)">${mas('byakko_n', 130)}<h1 class="ttl">Chưa đăng nhập</h1><p class="sub">Mở màn chiếu từ nút “Mở màn chiếu” trên trang quản trị phòng.</p><p style="margin-top:18px"><a class="nut" href="quan_tri_th.html?du_an=thu">Tới trang quản trị phòng</a></p></div></div>`; return; }
+  $('#goc').innerHTML = `<div class="mid"><div class="card" style="width:min(560px,92vw)"><div style="display:flex;gap:22px;align-items:center;margin-bottom:12px">${mas('byakko_n', 96)}<h1 class="ttl" style="margin:0">Quản trị phòng thực hành · nhập PIN</h1></div>
+    <label>PIN<input id="p-pin" type="password" inputmode="numeric" autocomplete="off"></label><p id="p-loi" class="mau-do" role="alert">${esc(loi)}</p>${APP.nutGui('vao', '', 'Vào')}</div></div>`;
+  const di = async () => {
+    try { const r = await APP.guiCoBao('vao', () => APP.api('th_qt_vao', {pin: $('#p-pin').value.trim()})); TK = r.token; ghi(KEY, TK); dung = false; lap(); }
+    catch (e) { $('#p-loi').textContent = e.message; }
+  };
+  $('#goc [data-gui=vao]').onclick = di; $('#p-pin').onkeydown = e => { if (e.key === 'Enter') di(); }; $('#p-pin').focus();
+}
+
+/* ---------- vòng hỏi ---------- */
+async function hoiMot() {
+  const t0 = Date.now();
+  try { D = await APP.api('th_qt_tt', {token: TK}, {im: true}); APP.ghiGio(D.gio, t0, Date.now()); mat = false; capNhat(); }
+  catch (e) { if (e.ma === 401) { ghi(KEY, ''); TK = ''; veDangNhap(e.message); return false; } mat = true; capBao(); }
+  return true;
+}
+async function lap() { if (dung) return; if (await hoiMot()) hen = setTimeout(lap, CHIEU ? 1500 : 2000); }
+function capBao() { const b = $('#q-mat'); if (b) b.hidden = !mat; }
+const vi = n => String(n).padStart(2, '0');
+const mmss = c => { c = Math.max(0, Math.ceil(c)); return vi(Math.floor(c / 60)) + ':' + vi(c % 60); };
+const thePhim = nh => `Phim ${nh.so}/${SO_PHIM} · Lượt ${nh.luot}`;
+const trangThai = nh => ({cho: 'chờ bắt đầu', lam: 'đang làm', khoa: 'đã khóa', dap_an: 'đáp án'}[nh.tt]);
+const capNhat = () => (CHIEU ? chieuCapNhat() : qtCapNhat());
+
+/* ---------- quản trị phòng ---------- */
+function buoc() {
+  const b = D.buoi, nh = D.nhip; if (!b || b.tt === 'xong') return null;
+  if (b.tt === 'chua_mo') return {lenh: 'mo_vao', nhan: 'Mở vào buổi'};
+  if (!nh) return null;
+  if (nh.tt === 'cho') return {lenh: 'bat_dau', nhan: `Bắt đầu lượt 1 phim ${nh.so}`, phut: D.phut_l1};
+  if (nh.tt === 'lam') return {nhan: 'Đang làm · chờ hết giờ', tat: true};
+  if (nh.tt === 'khoa') return nh.luot === 1 ? {lenh: 'mo_luot_2', nhan: `Mở lượt 2 phim ${nh.so}`, phut: D.phut_l2} : {lenh: 'mo_dap_an', nhan: `Mở đáp án phim ${nh.so}`, hoi: `Mở đáp án phim ${nh.so} cho cả phòng? Sau đó không mở lại lượt được.`};
+  return nh.so < SO_PHIM ? {lenh: 'sang_phim', nhan: `Sang phim ${nh.so + 1}`} : {lenh: 'ket_thuc', nhan: 'Kết thúc buổi', hoi: 'Kết thúc buổi thực hành? Học viên vẫn xem lại được đáp án các phim đã mở.'};
+}
+function qtCapNhat() {
+  const b = D.buoi, nh = D.nhip, sig = JSON.stringify([b, D.buoi_hien, nh, D.ds_buoi, D.phut_l1, D.phut_l2]);
+  $('#h-buoi').textContent = b ? b.ten : '';
+  if (sig !== sigCu) { sigCu = sig; qtVe(); }
+  const dem = D.dem || {}, nhan = dem.nhan || {};
+  const e = $('#q-dem'); if (e) e.innerHTML = `<div><b>${dem.da_vao ?? 0}</b>đã vào</div><div><b>${dem.da_tai_du ?? 0}</b>đã tải đủ ${SO_PHIM} phim</div>` +
+    [1, 2, 3].map(k => `<div><b>${nhan[k + '-1'] ?? 0} · ${nhan[k + '-2'] ?? 0}</b>đã lưu phim ${k}, lượt 1 · lượt 2</div>`).join('');
+  const c = $('#q-chua'); if (c) { const ds = D.chua_luu || []; c.innerHTML = ds.length ? ds.map(x => `<li>${esc(x.ma_hv)} · ${esc(x.ho_ten || '')}</li>`).join('') : '<li class="nho">Không ai (hoặc chưa có lượt đang chạy)</li>'; $('#q-chua-n').textContent = ds.length; }
+  capBao(); qtDongHo();
+}
+function qtDongHo() {
+  const nh = D && D.nhip, e = $('#q-con'); if (!e || !nh) return;
+  if (nh.tt === 'lam') { const con = nh.han - APP.bayGio(); e.textContent = con > 0 ? `, còn ${mmss(con)}` : ', hết giờ (đang khóa)'; }
+  else e.textContent = '';
+}
+function qtVe() {
+  const b = D.buoi, nh = D.nhip, st = buoc(), mo = b && b.tt === 'mo';
+  const ds = (D.ds_buoi || []).map(x => `<div class="q-buoi"><b style="font-size:19px;min-width:240px">${esc(x.ten)}</b><span class="nho" style="min-width:120px">${esc(x.ngay || '')}</span><span style="min-width:120px">${TT_BUOI[x.tt] || x.tt}</span>
+    ${b && b.ma === x.ma ? '<b class="mau-xanh">đang chọn</b>' : `<button type="button" class="nut nho phu" data-lenh="chon_buoi" data-buoi="${esc(x.ma)}"${mo ? ' disabled title="Đang có buổi mở, kết thúc buổi đó trước"' : ''}>Chọn</button>`}</div>`).join('');
+  $('#goc').innerHTML = `<div class="noi-dung" style="max-width:1200px"><div id="q-mat" class="dai" role="alert" hidden>${mas('genbu_h', 48)}<div><b>Mất kết nối với máy chủ.</b><span>Đang thử lại.</span></div></div>
+    ${mo ? `<p class="nho" style="margin:0">Đang có buổi mở: kết thúc buổi đó trước khi chọn buổi khác.</p>` : `<div class="khung"><h3 style="margin:0 0 6px">Chọn buổi</h3>${ds || '<p class="nho">Chưa nạp buổi nào.</p>'}</div>`}
+    ${b ? `<div class="q-the"><div><h2>${nh && b.tt !== 'chua_mo' ? `${esc(thePhim(nh))} · ${trangThai(nh)}<span id="q-con"></span>` : esc(b.ten) + ' · ' + (TT_BUOI[b.tt] || '')}</h2></div>
+      ${mo ? `<div><span class="nho">Mã vào buổi (đọc to hoặc chiếu)</span><div class="q-ma">${esc(b.ma_vao || '')}</div></div>` : ''}</div>
+    <div class="khung" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      ${st ? `${st.phut ? `<label style="margin:0;display:flex;gap:8px;align-items:center">Số phút <input class="q-phut" id="q-phut" type="number" min="1" max="60" value="${st.phut}"></label>` : ''}
+        <button type="button" class="nut q-nut-chinh${st.tat ? ' phu' : ''}"${st.tat ? ' disabled' : ` data-lenh="${st.lenh}"${st.phut ? ' data-phut="1"' : ''}${st.hoi ? ` data-hoi="${esc(st.hoi)}"` : ''}`}>${esc(st.nhan)}</button>` : '<b>Buổi đã kết thúc.</b>'}
+      <span style="flex:1"></span>
+      ${nh && nh.tt === 'lam' ? '<button type="button" class="nut nho vang" data-lenh="khoa" data-hoi="Khóa lượt này ngay cho cả phòng?">Khóa sớm</button>' : ''}
+      ${nh && mo && (nh.tt === 'lam' || nh.tt === 'khoa') ? '<button type="button" class="nut nho phu" data-cong="1">Cộng phút</button>' : ''}
+      <button type="button" class="nut nho phu" data-chieu="1">Mở màn chiếu</button>
+      ${mo ? '<button type="button" class="nut nho do" data-lenh="ket_thuc" data-hoi="Kết thúc buổi thực hành? Học viên vẫn xem lại được đáp án các phim đã mở.">Kết thúc buổi</button>' : ''}</div>
+    <div class="khung"><h3 style="margin:0 0 8px">Đếm</h3><div class="q-luoi" id="q-dem"></div></div>
+    <div class="khung"><h3 style="margin:0 0 6px">Chưa lưu lượt đang chạy: <span id="q-chua-n">0</span> người</h3><ul id="q-chua" style="margin:0;padding-left:20px;columns:2"></ul></div>` : ''}</div>`;
+}
+async function lenh(ten, them = {}) {
+  try { await APP.guiCoBao('qt-' + ten, () => APP.api('th_qt_lenh', {token: TK, lenh: ten, n: D && D.nhip ? D.nhip.n : undefined, ...them})); await hoiMot(); }
+  catch (e) { if (e.cho) return; APP.bao(e.ma === 409 ? e.message + ' Đã tải lại trạng thái.' : e.message, 'loi'); if (e.ma === 409) await hoiMot(); }
+}
+document.addEventListener('click', async e => {
+  if (CHIEU) return;
+  const t = e.target.closest('[data-lenh],[data-cong],[data-chieu]'); if (!t || t.disabled) return;
+  if (t.dataset.chieu) { window.open('quan_tri_th.html?chieu=1&du_an=thu', 'man_chieu_th'); return; }
+  if (t.dataset.cong) {
+    const r = await APP.hoi('Cộng phút', [{k: 'phut', nhan: 'Số phút (1–60)', kieu: 'number', mac_dinh: 2}], {ok: 'Cộng'}); if (!r) return;
+    return lenh('gia_han', {phut: r.phut});
+  }
+  if (t.dataset.hoi && !(await APP.xacNhan('Xác nhận', t.dataset.hoi, 'Đồng ý'))) return;
+  const them = {};
+  if (t.dataset.phut) them.phut = +$('#q-phut').value;
+  if (t.dataset.buoi) them.buoi = t.dataset.buoi;
+  lenh(t.dataset.lenh, them);
+});
+
+/* ---------- màn chiếu ---------- */
+const CH = {luot: 1, key: '', tong: {}, url: {}, phut: 0};
+async function layPhimQt(so) {
+  if (CH.url[so]) return CH.url[so];
+  const C = window.CAU_HINH, r = await fetch(`${C.url}/rest/v1/rpc/th_phim`, {method: 'POST', headers: {'Content-Type': 'application/json', apikey: C.khoa, Accept: 'application/octet-stream'}, body: JSON.stringify({token: TK, so})});
+  if (!r.ok) throw new Error('Chưa lấy được phim ' + so);
+  return (CH.url[so] = URL.createObjectURL(await r.blob()));
+}
+function chieuCapNhat() {
+  const b = D.buoi, nh = D.nhip; let view, key;
+  $('#h-buoi').textContent = b ? b.ten : '';
+  if (!b || b.tt === 'chua_mo') { view = 'cho'; key = 'cho'; }
+  else if (b.tt === 'xong') { view = 'xong'; key = 'xong'; }
+  else if (!nh || nh.tt === 'cho') { view = 'vao'; key = 'vao|' + (nh ? nh.so : 0); }
+  else if (nh.tt === 'lam' || nh.tt === 'khoa') { view = 'lam'; key = `lam|${nh.so}|${nh.luot}|${nh.tt}`; }
+  else { view = 'da'; key = `da|${nh.so}`; }
+  if (key !== CH.key) { CH.key = key; if (view === 'da') CH.luot = 1; chieuVe(view); }
+  const dv = $('#c-dv'); if (dv) dv.textContent = (D.dem || {}).da_vao ?? 0;
+  chieuDongHo();
+}
+function chieuDongHo() {
+  const e = $('#c-dh'); if (!e || !D || !D.nhip) return;
+  e.textContent = D.nhip.tt === 'lam' ? mmss(D.nhip.han - APP.bayGio()) : 'Đã khóa';
+  e.style.color = D.nhip.tt === 'lam' && D.nhip.han - APP.bayGio() <= 60 ? 'var(--red-txt)' : '';
+}
+function chieuVe(view) {
+  const g = $('#goc'), nh = D.nhip, ban = t => `<div class="mid"><div class="card giua" style="width:min(1100px,96vw);padding:40px">${t}</div></div>`;
+  if (view === 'cho') g.innerHTML = ban(`${mas('byakko_n', 200)}<h1 class="ttl" style="font-size:60px">Chưa mở buổi thực hành</h1>`);
+  else if (view === 'xong') g.innerHTML = ban(`${mas('kois_n', 200)}<h1 class="ttl" style="font-size:60px">Buổi thực hành đã kết thúc</h1><p class="sub">Cảm ơn cả phòng.</p>`);
+  else if (view === 'vao') g.innerHTML = ban(`<p class="sub" style="font-size:36px">Mã vào buổi · ${esc(D.buoi.ten)}</p><div class="c-ma">${esc(D.buoi.ma_vao || '')}</div><p class="sub" style="font-size:40px;margin-top:20px"><b id="c-dv">0</b> người đã vào</p>${nh ? `<p class="sub" style="font-size:30px">Sắp tới: phim ${nh.so}/${SO_PHIM}</p>` : ''}`);
+  else if (view === 'lam') g.innerHTML = ban(`<h1 class="ttl" style="font-size:72px;margin:0">${esc(thePhim(nh))}</h1><p class="sub" style="font-size:36px">${nh.luot === 1 ? 'Tự đọc' : 'Đọc cùng tập huấn viên'}</p><div class="c-lon" id="c-dh"></div>`);
+  else chieuDapAn();
+}
+async function chieuDapAn() {
+  const nh = D.nhip, g = $('#goc'), k = nh.so, l = CH.luot;
+  g.innerHTML = `<div class="noi-dung" style="max-width:1700px"><div class="c-dau"><h1 class="ttl" style="margin:0;font-size:38px">Đáp án phim ${k} · cả phòng</h1><span style="flex:1"></span>
+    <div class="seg" role="group" aria-label="Chọn lượt"><button type="button" data-luot="1" class="${l === 1 ? 'on' : ''}">Lượt 1</button><button type="button" data-luot="2" class="${l === 2 ? 'on' : ''}">Lượt 2</button></div>
+    <button type="button" class="nut nho phu" data-lai="1">Cập nhật</button></div><div id="c-nd"><p class="sub">Đang tổng hợp…</p></div></div>`;
+  const nd = $('#c-nd'), id = `${k}-${l}`;
+  try {
+    const r = await APP.api('th_qt_tong_hop', {token: TK, so: k, luot: l}), src = await layPhimQt(k);
+    if (CH.key !== `da|${k}` || CH.luot !== l) return;
+    const chung = r.chung || chungTam();
+    if (!chung) { nd.innerHTML = '<p class="mau-do">Máy chủ chưa gửi danh mục chung cho màn chiếu (th_qt_tong_hop thiếu trường chung).</p>'; return; }
+    if (!r.bai.length) { nd.innerHTML = '<p class="sub">Chưa có bài nào của lượt này.</p>'; return; }
+    const th = TongHop.tinh(r.bai, r.khoa, chung, {...r.de, ma_de: `Phim ${k} · Lượt ${l}`});
+    SuaPhimTh.ve(nd, th, src);
+  } catch (e) { if (CH.key === `da|${k}`) nd.innerHTML = `<p class="mau-do">${esc(e.message)}</p>`; }
+}
+const chungTam = () => { try { return JSON.parse(localStorage.getItem('xq_th_chung') || 'null'); } catch (e) { return null; } };   // chỉ để thử: trang học viên chép danh mục vào đây
+document.addEventListener('click', e => {
+  if (!CHIEU) return;
+  const t = e.target.closest('[data-luot],[data-lai]'); if (!t) return;
+  if (t.dataset.luot) CH.luot = +t.dataset.luot;
+  chieuDapAn();
+});
+setInterval(() => { if (!D) return; if (CHIEU) chieuDongHo(); else qtDongHo(); }, 250);
+
+TK = doc(KEY);
+if (!TK) veDangNhap(); else lap();
+})();
+</script></body></html>
