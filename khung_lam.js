@@ -1,4 +1,4 @@
-/* Khung làm bài: phim bên trái (khoảng 60%), bốn khối a–d bên phải. Dùng cho máy thi, xem đề và chấm thử khi soạn khóa. */
+/* Khung làm bài: phim bên trái (khoảng 60%), bốn phần A–D bên phải. Dùng cho máy thi, xem đề và chấm thử khi soạn khóa. */
 'use strict';
 const KhungLam = (() => {
   const {esc} = APP;
@@ -9,11 +9,11 @@ const KhungLam = (() => {
   function xemLai(ch, tl) {
     tl = Object.assign(trong(), tl || {}); tl.c = Object.assign(trong().c, tl.c); tl.d = Object.assign(trong().d, tl.d);
     const a = ch.tang_a.map(o => `<tr><td>${esc(o.hoi)}</td><td>${tl.a[o.id] ? esc(ten(o.lua_chon, tl.a[o.id])) : '<i>bỏ trống</i>'}</td></tr>`).join('');
-    return `<table class="bang xem-lai"><tr><th colspan="2">a. Đọc phim theo bước</th></tr>${a}
-      <tr><th colspan="2">b. Dấu trên phim</th></tr>${tl.b.map((d, i) => `<tr><td>Dấu ${i + 1}</td><td>${esc(ten(ch.nhan_dau, d.nhan))}</td></tr>`).join('') || '<tr><td colspan="2"><i>không có dấu</i></td></tr>'}
-      <tr><th colspan="2">c. Vấn đề chính</th></tr><tr><td>Vấn đề</td><td>${esc(ten(ch.van_de, tl.c.van_de) || '—')}</td></tr><tr><td>Mức tin cậy</td><td>${esc(tl.c.tin_cay ? ten(ch.tin_cay, tl.c.tin_cay) : '—')}</td></tr>
+    return `<table class="bang xem-lai"><tr><th colspan="2">Phần A. Đọc phim theo bước</th></tr>${a}
+      <tr><th colspan="2">Phần B. Dấu trên phim</th></tr>${tl.b.map((d, i) => `<tr><td>Dấu ${i + 1}</td><td>${esc(ten(ch.nhan_dau, d.nhan))}</td></tr>`).join('') || '<tr><td colspan="2"><i>không có dấu</i></td></tr>'}
+      <tr><th colspan="2">Phần C. Vấn đề chính</th></tr><tr><td>Vấn đề</td><td>${esc(ten(ch.van_de, tl.c.van_de) || '—')}</td></tr><tr><td>Mức tin cậy</td><td>${esc(tl.c.tin_cay ? ten(ch.tin_cay, tl.c.tin_cay) : '—')}</td></tr>
       <tr><td>Chưa trả lời được</td><td>${tl.c.chua_tra_loi.map(m => esc(ten(ch.chua_tra_loi, m))).join('; ') || '—'}</td></tr>
-      <tr><th colspan="2">d. Xử trí</th></tr><tr><td>Việc</td><td>${tl.d.viec.map(m => esc(ten(ch.viec, m))).join('; ') || '—'}</td></tr><tr><td>Kết luận</td><td>${esc(tl.d.ket_luan) || '—'}</td></tr></table>`;
+      <tr><th colspan="2">Phần D. Xử trí</th></tr><tr><td>Việc</td><td>${tl.d.viec.map(m => esc(ten(ch.viec, m))).join('; ') || '—'}</td></tr><tr><td>Kết luận</td><td>${esc(tl.d.ket_luan) || '—'}</td></tr></table>`;
   }
 
   function tao(host, {de, src, onDoi, khoiDau = null}) {
@@ -23,7 +23,7 @@ const KhungLam = (() => {
     tl.d = Object.assign({viec: [], ket_luan: ''}, tl.d);
     let khoa = false, cho = null, chon = -1, mo = '';   // mo: ô chọn đang mở trong trang ('d<i>' hay 'vd'), thay cho select của hệ thống
     host.innerHTML = `<div class="dai-lam" style="height:100%"><div class="cot-phim" id="kl-phim"></div><div class="cot-bai" id="kl-bai">
-      <div class="tt-dai" id="kl-tt" role="group" aria-label="Bảng ghi nhận các khối đã làm"></div>
+      <div class="tt-dai" id="kl-tt" role="group" aria-label="Bảng ghi nhận các phần đã làm"></div>
       <div class="tinh-huong"><b>Tình huống.</b> <span class="vb" data-zk="1:th">${esc(de.tinh_huong)}</span></div>
       <section class="khoi kh-a" id="kl-a"></section><section class="khoi kh-b" id="kl-b"></section><section class="khoi kh-c" id="kl-c"></section><section class="khoi kh-d" id="kl-d"></section></div></div>`;
     const $ = s => host.querySelector(s);
@@ -39,10 +39,11 @@ const KhungLam = (() => {
     };
     function veTT() {
       const t = tomTat();
-      $('#kl-tt').innerHTML = '<span>Đã làm:</span>' + KH.map(k => `<button type="button" class="tt-chip kh-${k}${t[k][2] ? ' xong' : ''}" data-nhay="${k}" aria-label="Khối ${k}: ${k === 'b' ? t.b[0] + ' dấu' : t[k][0] + ' trên ' + t[k][1]}${t[k][2] ? ', đã xong' : ''}. Bấm để đến khối này"><b>${k}</b>${k === 'b' ? t.b[0] + ' dấu' : t[k][0] + '/' + t[k][1]}</button>`).join('');
+      $('#kl-tt').innerHTML = '<span>Đã làm:</span>' + KH.map(k => `<button type="button" class="tt-chip kh-${k}${t[k][2] ? ' xong' : ''}" data-nhay="${k}" aria-label="Phần ${k.toUpperCase()}: ${k === 'b' ? t.b[0] + ' dấu' : t[k][0] + ' trên ' + t[k][1]}${t[k][2] ? ', đã xong' : ''}. Bấm để đến phần này"><b>${k.toUpperCase()}</b>${k === 'b' ? t.b[0] + ' dấu' : t[k][0] + '/' + t[k][1]}</button>`).join('');
       KH.forEach(k => { const e = $('#kl-' + k), h = e.querySelector('h3 small[data-tl]'); e.classList.toggle('xong', t[k][2]); if (h) h.textContent = ({a: `${t.a[0]}/${t.a[1]} ô`, b: `${t.b[0]} dấu`, c: `${t.c[0]}/3 mục`, d: `${t.d[0]}/2 mục`})[k]; });
     }
-    const dauKhoi = (k, ten) => `<h3><span class="kh-ten">${ten}</span><small data-tl></small><em>Đã xong</em><button type="button" class="kh-nut" data-thu="${k}" aria-expanded="${!$('#kl-' + k).classList.contains('thu')}">${$('#kl-' + k).classList.contains('thu') ? 'Mở ra' : 'Thu gọn'}</button></h3>`;
+    // tên phần là một khối inline-block: khung hẹp thì xuống hàng sau "Phần A." chứ không tách giữa từ ghép
+    const dauKhoi = (k, ten) => `<h3><span class="kh-ten">Phần ${k.toUpperCase()}. <span style="display:inline-block">${ten}</span></span><small data-tl></small><em>Đã xong</em><button type="button" class="kh-nut" data-thu="${k}" aria-expanded="${!$('#kl-' + k).classList.contains('thu')}">${$('#kl-' + k).classList.contains('thu') ? 'Mở ra' : 'Thu gọn'}</button></h3>`;
 
     function dat(x, y) {
       if (khoa) return;
@@ -57,7 +58,7 @@ const KhungLam = (() => {
 
     function veA() {
       let buoc = '';
-      $('#kl-a').innerHTML = dauKhoi('a', 'a. Đọc phim theo bước') + ch.tang_a.map(o => {
+      $('#kl-a').innerHTML = dauKhoi('a', 'Đọc phim theo bước') + ch.tang_a.map(o => {
         const dau = o.buoc !== buoc ? `<div class="buoc">${esc(o.buoc)}</div>` : ''; buoc = o.buoc;
         return `<div class="o-a">${dau}<div class="hoi">${esc(o.hoi)}</div><div class="chon">${o.lua_chon.map(([m, t]) =>
           `<button data-o="${o.id}" data-m="${m}" class="${tl.a[o.id] === m ? 'da' : ''}">${esc(t)}</button>`).join('')}</div></div>`;
@@ -65,7 +66,7 @@ const KhungLam = (() => {
     }
     function veB() {
       const ds = ch.nhan_dau;
-      $('#kl-b').innerHTML = dauKhoi('b', 'b. Đánh dấu trên phim') + '<p class="goi-y" style="margin:0 0 6px">Bấm “Đánh dấu” rồi bấm vào phim.</p>' +
+      $('#kl-b').innerHTML = dauKhoi('b', 'Đánh dấu trên phim') + '<p class="goi-y" style="margin:0 0 6px">Bấm “Đánh dấu” rồi bấm vào phim.</p>' +
         (cho ? `<div class="luat"><b>Chọn nhãn cho dấu mới</b><div class="chon" style="margin-top:6px">${ds.map(([m, t]) => `<button data-moi="${m}">${esc(t)}</button>`).join('')}
           <button data-moi="" class="nut-huy">Bỏ dấu này</button></div></div>` : '') +
         `<div class="dau-ds">${tl.b.map((d, i) => `<div class="dau-bo"><div class="dau-dong ${i === chon ? 'chon-dang' : ''}" data-i="${i}"><span class="so" style="background:${mau(d.nhan)}">${i + 1}</span>
@@ -76,7 +77,7 @@ const KhungLam = (() => {
     }
     function veC() {
       const c = tl.c;
-      $('#kl-c').innerHTML = dauKhoi('c', 'c. Vấn đề chính') + `
+      $('#kl-c').innerHTML = dauKhoi('c', 'Vấn đề chính') + `
         <div class="hoi" style="font-weight:700;color:var(--navy)">Vấn đề chính của phim</div>
         <button type="button" class="sel-nut" data-mo="vd" aria-expanded="${mo === 'vd'}"><span>${esc(ten(ch.van_de, c.van_de) || '— chọn —')}</span><span aria-hidden="true">▾</span></button>
         ${mo === 'vd' ? `<div class="chon lua-ds" role="group" aria-label="Chọn vấn đề chính">${ch.van_de.map(([m, t]) => `<button type="button" data-vd="${m}" class="${c.van_de === m ? 'da' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
@@ -89,7 +90,7 @@ const KhungLam = (() => {
       $('#kl-d-viec').innerHTML = `<div class="hoi" style="font-weight:700;color:var(--navy)">Việc xử trí <span class="nho">(tối đa ${gh.so_viec}; đã chọn ${d.viec.length})</span></div>
         <div class="chon">${ch.viec.map(([m, t]) => `<button data-v="${m}" class="${d.viec.includes(m) ? 'da' : ''}">${esc(t)}</button>`).join('')}</div>`; veTT();
     }
-    $('#kl-d').innerHTML = dauKhoi('d', 'd. Xử trí và kết luận') + `<div id="kl-d-viec"></div>
+    $('#kl-d').innerHTML = dauKhoi('d', 'Xử trí và kết luận') + `<div id="kl-d-viec"></div>
       <label>Một câu kết luận để báo cáo người trực <textarea id="kl-kl" rows="3" maxlength="${gh.ket_luan_ky_tu}"></textarea></label><div class="dem-chu" id="kl-dem"></div>`;
     const ta = $('#kl-kl'); ta.value = tl.d.ket_luan;
     const dem = () => { $('#kl-dem').textContent = `${ta.value.length}/${gh.ket_luan_ky_tu} ký tự`; };
