@@ -322,8 +322,16 @@ def kiem_dong_bo():
         kiem(f"{ten}: không một giá trị `nguon` nào của khóa nằm trong gói ({len(nguon)} giá trị)", nguon and not [x for x in nguon if x in s])
         bo, cau, lt = nap_de.Bo(de), phan2.nap_bo_cau(de), phan2.nap_bo_lt(de)
         ma_buoi = bo.buoi["ma_buoi"]
-        so_bo = len([m for m in cau["cau"] if not cau["loi_bo"].get(m)]) + len([m for m in lt["lt"] if not lt["loi_bo"].get(m)])
-        kiem(f"{ten}: cau_dao = mọi mã × mọi bộ ({len(bo.thi_sinh)} × {so_bo})", len(goi["cau_dao"]) == len(bo.thi_sinh) * so_bo)
+        # 11/12: mỗi thí sinh chỉ có bộ của đợt nhóm mình, đợt ngay sau và đợt bù. de_gia: đợt 1–2 CP1+LT1, 3–4 CP2, 5–6 CP3, 7–8 và bù (đợt 9) CP4;
+        # nhóm 1: {CP1, LT1, CP4}; 2: {CP1, LT1, CP2, CP4}; 3: {CP2, CP4}; 4: {CP2, CP3, CP4}; 5: {CP3, CP4}; 6: {CP3, CP4}; 7, 8: {CP4}
+        # (25 người mỗi nhóm); nhóm 0 (5 người, không có đợt) nhận cả 5 bộ → 475. DE_THU_APP: mọi đợt CT1+LT1 → 60 × 2.
+        mong = {"de_gia": 25 * (3 + 4 + 2 + 3 + 2 + 2 + 1 + 1) + 5 * 5, "DE_THU_APP": 60 * 2}[ten]
+        kiem(f"{ten}: cau_dao chỉ có bộ của đợt nhóm mình, đợt ngay sau, đợt bù ({mong} dòng)", len(goi["cau_dao"]) == mong, len(goi["cau_dao"]))
+        if ten == "de_gia":
+            bo_cua = lambda n: {x["ma_bo"] for x in goi["cau_dao"] if x["ma_hv"] == next(t for t in bo.thi_sinh.values() if t["nhom"] == n)["ma_hv"]}
+            kiem("de_gia: nhóm 2 có CP1, LT1, CP2, CP4; nhóm 3 có CP2, CP4; nhóm 7 chỉ có CP4; nhóm 0 có mọi bộ",
+                 bo_cua(2) == {"CP1", "LT1", "CP2", "CP4"} and bo_cua(3) == {"CP2", "CP4"} and bo_cua(7) == {"CP4"}
+                 and bo_cua(0) == {"CP1", "CP2", "CP3", "CP4", "LT1"}, (bo_cua(2), bo_cua(3), bo_cua(7), bo_cua(0)))
         r = next(x for x in goi["cau_dao"] if x["ma_bo"] in cau["cau"])
         kiem(f"{ten}: cau_dao đúng từng byte với phan2.cau_cho_may_thi", r["noi_dung"] == phan2.cau_cho_may_thi(cau["cau"][r["ma_bo"]], r["ma_hv"], ma_buoi))
         r = next((x for x in goi["cau_dao"] if x["ma_bo"] in lt["lt"]), None)

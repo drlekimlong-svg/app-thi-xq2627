@@ -85,11 +85,30 @@ def dung_goi(thu_muc_de, ma_buoi=None):
             them_phim(c["phim"]["tep"])
             cau_phim.append({"ma_bo": m, "cau": c["id"], "phim": c["phim"]["tep"]})
     ts = [{"ma_hv": x["ma_hv"], "ho_ten": x["ho_ten"], "nhom": x["nhom"], "may": x["may"]} for x in bo.thi_sinh.values()]
+    # Mỗi thí sinh chỉ nhận bộ của đợt nhóm mình, đợt ngay sau đó (người trễ vào ca kế tiếp) và đợt không gắn nhóm (đợt bù),
+    # để gói 4 ca × 30 người với 4 đề lý thuyết dài dưới 5 MB (11/12/2026). Nhóm không có đợt nào thì nhận mọi bộ như cũ.
+    # shortcut: thí sinh vào đợt khác hai đợt đó sẽ không có câu đảo (máy chủ trả de2, lt rỗng); khi cần thì nạp lại gói.
+    so_dot = sorted(d["so"] for d in dots)
+    dau = {}
+    for d in dots:
+        if d.get("nhom") not in (None, ""):
+            dau[int(d["nhom"])] = min(dau.get(int(d["nhom"]), d["so"]), d["so"])
+
+    def bo_can(nhom):
+        k0 = dau.get(nhom)
+        if k0 is None:
+            return None
+        sau = [s for s in so_dot if s > k0][:1]
+        return {m for d in dots if d.get("nhom") in (None, "") or d["so"] in [k0] + sau for m in (d.get("cau"), d.get("lt")) if m}
+
     for x in ts:
+        can = bo_can(x["nhom"])
         for m in bo_cau:
-            cau_dao.append({"ma_hv": x["ma_hv"], "ma_bo": m, "noi_dung": phan2.cau_cho_may_thi(cau["cau"][m], x["ma_hv"], ma_buoi)})
+            if can is None or m in can:
+                cau_dao.append({"ma_hv": x["ma_hv"], "ma_bo": m, "noi_dung": phan2.cau_cho_may_thi(cau["cau"][m], x["ma_hv"], ma_buoi)})
         for m in bo_lt:
-            cau_dao.append({"ma_hv": x["ma_hv"], "ma_bo": m, "noi_dung": phan2.lt_cho_may_thi(lt["lt"][m], x["ma_hv"], ma_buoi)})
+            if can is None or m in can:
+                cau_dao.append({"ma_hv": x["ma_hv"], "ma_bo": m, "noi_dung": phan2.lt_cho_may_thi(lt["lt"][m], x["ma_hv"], ma_buoi)})
 
     buoi = {"ma_buoi": ma_buoi, "ngay": b.get("ngay"), "giay_lam": b.get("giay_lam"), "giay_phan_2": b.get("giay_phan_2"), "giay_lt": b.get("giay_lt"),
             "an_han_giay": b.get("an_han_giay", 30), "may_thi": b.get("may_thi"), "may_du_phong": list(b.get("may_du_phong", [])),
