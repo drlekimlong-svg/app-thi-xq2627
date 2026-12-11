@@ -208,7 +208,9 @@ def main(argv=None):
     from du_an import DuAn
     if "--khong_giu_noi" not in sys.argv:
         DuAn._gui = _gui_giu_noi
-    ok = chay(DuAn("thu"), doc_thi_sinh(a.thi_sinh or Path(a.de) / "thi_sinh.csv"), a.so_may, a.giay, a.dot, pin, a.ma_vao)
+    da = DuAn("thu")
+    da.chan_thu_xq()
+    ok = chay(da, doc_thi_sinh(a.thi_sinh or Path(a.de) / "thi_sinh.csv"), a.so_may, a.giay, a.dot, pin, a.ma_vao)
     raise SystemExit(0 if ok else 1)
 
 

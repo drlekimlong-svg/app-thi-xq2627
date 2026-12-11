@@ -35,7 +35,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9_-]{3,40}", a.ma_buoi):
         raise SystemExit("Mã buổi chỉ gồm chữ không dấu, số, gạch nối, 3–40 ký tự")
-    da = DuAn("thu")   # DuAn từ chối dự án thật khi không có cờ cho phép; công cụ này không bao giờ truyền cờ đó
+    da = DuAn("thu")
+    da.chan_thu_xq()   # DuAn từ chối dự án thật khi không có cờ cho phép; công cụ này không bao giờ truyền cờ đó
     cu = _ok("ts_tt", da.rpc("ts_tt", {})).get("ma_buoi") or "khong_ro"
     if cu == a.ma_buoi:
         raise SystemExit(f"Mã buổi mới trùng buổi đang có ({cu}); chọn mã khác để máy thi tự xóa bài tạm cũ")

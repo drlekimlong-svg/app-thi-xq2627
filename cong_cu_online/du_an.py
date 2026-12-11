@@ -28,6 +28,17 @@ class DuAn:
         self._bi_mat = c["khoa_bi_mat"]
         self._truy_cap = (BI_MAT / "ma_truy_cap_supabase.txt").read_text(encoding="utf-8").strip()
 
+    def chan_thu_xq(self):
+        """Gọi ở công cụ ghi lược đồ xq (nạp, làm mới, kiểm, thử tải) khi đi đường 'thu'.
+
+        Từ 11/12/2026 anh cho dùng dự án thử làm dự án thật: BI_MAT/du_an_that.json trỏ cùng mã dự án.
+        Khi đó đường 'thu' ghi thẳng vào buổi thi thật, nên phải đi 'that' kèm --cho_phep_that.
+        Công cụ trang thực hành (lược đồ th) không gọi hàm này."""
+        f = BI_MAT / "du_an_that.json"
+        if self.ten == "thu" and f.exists() and json.loads(f.read_text(encoding="utf-8"))["ma_du_an"] == self.ma:
+            raise SystemExit("Dự án thử đã thành dự án thật (11/12/2026): công cụ thử XQ bị chặn; "
+                             "nạp thật dùng --du_an that --cho_phep_that, chỉ khi anh đồng ý trong khung chat")
+
     def _gui(self, url, than, dau, phuong_thuc="POST"):
         dau = {"User-Agent": UA, **dau}
         data = None if than is None else json.dumps(than).encode("utf-8")

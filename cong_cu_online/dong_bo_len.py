@@ -197,6 +197,7 @@ def chay(du_an, de, chi_kiem=False, pin=False, cho_phep_that=False, da=None, bi_
     if da is None:
         from du_an import DuAn
         da = DuAn(du_an, cho_phep_that)
+        da.chan_thu_xq()
     tt = _ok("cc_nap chi_doc", da.rpc("cc_nap", {"chi_doc": True}, khoa="bi_mat"))
     ly = chan_nap(goi, tt)
     if ly:

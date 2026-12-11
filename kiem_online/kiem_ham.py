@@ -19,6 +19,7 @@ import phan2  # noqa: E402
 import cham  # noqa: E402
 
 da = DuAn("thu")
+da.chan_thu_xq()
 T0 = 1_900_000_000.0
 GT_PIN, QL_PIN = "12345678", "QL12345678"
 DAT = TONG = 0

@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cong_cu_online"))
 from du_an import DuAn
 
 da = DuAn("thu")
+da.chan_thu_xq()
 dat = tong = 0
 
 
