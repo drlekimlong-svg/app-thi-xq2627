@@ -4,8 +4,8 @@
   var q = new URLSearchParams(location.search);
   var CH = {
     thu: {url: 'https://jcyscxggjlsnlmjxtqrn.supabase.co', khoa: 'sb_publishable_5M9lZXfHG7KaLEl4242KeQ_d8UM3KN0'},
-    // Dự án thật: điền địa chỉ và khóa công khai sau khi anh Long cho tạo dự án (gói O1 bước dự án thật).
-    that: {url: '', khoa: ''}
+    // 11/12/2026 anh Long cho dùng dự án thử làm dự án thật: hai mục cùng một dự án. Mục thu còn lại cho trang thực hành và liên kết cũ.
+    that: {url: 'https://jcyscxggjlsnlmjxtqrn.supabase.co', khoa: 'sb_publishable_5M9lZXfHG7KaLEl4242KeQ_d8UM3KN0'}
   };
   // ?du_an=thu|that chọn rõ; không ghi thì dùng dự án thật, riêng khi dự án thật chưa điền thì dùng dự án thử
   var ten = q.get('du_an') === 'thu' || q.get('du_an') === 'that' ? q.get('du_an') : (CH.that.url ? 'that' : 'thu');
