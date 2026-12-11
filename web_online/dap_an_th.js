@@ -59,10 +59,10 @@ const DapAn = (() => {
       <h2 style="margin:12px 0 4px;font-size:24px">${esc(tieu)} · Chỉ để học, không tính điểm</h2>
       <p class="da-tt">Vòng xanh: vùng đúng. Vòng nét đứt: hình không tính, không trừ. Vòng nhỏ có chữ L1: dấu lượt 1. Chấm đặc có số: dấu lượt 2.</p>
       <table class="bang da-bang" aria-label="So sánh hai lượt với đáp án"><tr><th>Mục</th><th>Lượt 1</th><th>Lượt 2</th><th>Đáp án</th></tr>
-        ${dauBang('Phần A. Đọc phim theo bước')}${a}${gc('a', 'Ghi chú')}
-        ${dauBang('Phần B. Dấu trên phim')}${b1}${b2}${gc('b', 'Ghi chú')}
-        ${dauBang('Phần C. Vấn đề chính')}${c}${gc('c', 'Ghi chú')}
-        ${dauBang('Phần D. Xử trí và kết luận')}${d}${kl}${gc('d', 'Ghi chú')}</table></div></div>`;
+        ${dauBang('C1. Đọc phim theo bước')}${a}${gc('a', 'Ghi chú')}
+        ${dauBang('C2. Dấu trên phim')}${b1}${b2}${gc('b', 'Ghi chú')}
+        ${dauBang('C3. Vấn đề chính')}${c}${gc('c', 'Ghi chú')}
+        ${dauBang('C4. Xử trí và kết luận')}${d}${kl}${gc('d', 'Ghi chú')}</table></div></div>`;
     const L = {vong: true, l1: true, l2: true};
     const lop = (k, t) => `<button type="button" class="nut nho phu da-lop" data-lop="${k}" aria-pressed="true">${t}</button>`;
     const pv = Phim.tao(host.querySelector('#da-phim'), {rong: de.rong, cao: de.cao, src: srcPhim, chiXem: true,
