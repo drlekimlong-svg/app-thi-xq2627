@@ -7,7 +7,7 @@
 'use strict';
 const {$, $$, esc, hhmmss} = APP;
 const TEN_TT = {trong: 'Trống', cho_xac_nhan: 'Chờ xác nhận', da_vao: 'Đã vào', dang_lam: 'Đang làm', da_nhan_cuoi: 'Đã nhận bản cuối', het_gio: 'Hết giờ, chưa có bản cuối', mat_ket_noi: 'Mất kết nối', cho_duyet: 'Chờ duyệt', da_khoa: 'Đã khóa'};
-const TEN_PHAN = {0: 'Lý thuyết', LT: 'Lý thuyết', 1: 'Đọc phim', 2: '5 câu có phim', het: 'Hết giờ'};
+const TEN_PHAN = {0: 'Phần A · Lý thuyết', LT: 'Phần A · Lý thuyết', 1: 'Phần C · Đọc phim', 2: 'Phần B · 5 câu có phim', het: 'Hết giờ'};
 const PHAN_NGAN = {0: 'Lý thuyết', LT: 'Lý thuyết', 1: 'Đọc phim', 2: '5 câu', het: 'Hết giờ'};
 const TEN_YC = {doi_may: 'Đổi máy', khac_nhom: 'Khác nhóm', vao_muon: 'Vào muộn (sau Bắt đầu)'};
 /* doi_may có may === may_cu: cùng số máy, khác thiết bị (vào lại), không phải đổi máy */
@@ -81,8 +81,8 @@ function hopMay(m) {
 }
 /* Cột phần của ô máy: "2/3 5 câu" theo vị trí trong thu_tu của bài (bản 0.4: lý thuyết, 5 câu có phim, đọc phim). */
 function tenPhan(m) {
-  const ten = PHAN_NGAN[m.phan] || 'Đang làm', ds = Array.isArray(m.thu_tu) ? m.thu_tu : null, i = ds ? ds.indexOf(m.phan) : -1;
-  return i < 0 ? ten : `${i + 1}/${ds.length} ${ten}`;
+  const ten = PHAN_NGAN[m.phan] || 'Đang làm', c = {0: 'A', LT: 'A', 2: 'B', 1: 'C'}[m.phan];   // A lý thuyết, B 5 câu, C đọc phim
+  return c ? `${c} ${ten}` : ten;
 }
 function oMay(m) {
   if (m.tt === 'trong') return `<div class="m tr"><b>Máy ${m.may}</b><span>Trống</span></div>`;

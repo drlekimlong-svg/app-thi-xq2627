@@ -7,7 +7,7 @@
 'use strict';
 const {$, $$, esc, hhmmss} = APP;
 const TEN_DOT = {chua_mo: 'Chưa mở', mo_vao: 'Đang cho vào', dang_lam: 'Đang làm bài', da_khoa: 'Đã khóa'};
-const TEN_PHAN = {0: 'Lý thuyết', 1: 'Đọc phim', 2: '5 câu có phim'};
+const TEN_PHAN = {0: 'Phần A · Lý thuyết', 1: 'Phần C · Đọc phim', 2: 'Phần B · 5 câu có phim'};
 let T = null;
 APP.tuGiuTu(document.body);
 APP.canPin($('#goc'), 'quan_ly', batDau, {tieuDe: 'Quản lý · nhập PIN'});

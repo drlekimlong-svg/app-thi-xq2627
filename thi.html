@@ -8,7 +8,7 @@
 <div class="gc" id="gc-panel" role="dialog" aria-label="Ghi chú nháp" hidden><label for="gc-ta">Ghi chú cho <span id="gc-ph"></span></label><textarea id="gc-ta" rows="8" maxlength="3000" spellcheck="false"></textarea><p class="nho">Chỉ để nháp, không được chấm. Chỉ lưu trên máy này, mất khi đổi máy.</p></div></div>
 <main id="goc"></main>
 <div id="vien-do" hidden aria-hidden="true"></div><div id="phu-roi"></div><div id="phu-401"></div>
-<script src="cau_hinh.js?v=20261206a"></script><script src="chung.js?v=20261206a"></script><script src="phim.js?v=20261206a"></script><script src="khung_lam.js?v=20261208a"></script><script src="ghi_nhap.js?v=20261206a"></script>
+<script src="cau_hinh.js?v=20261206a"></script><script src="chung.js?v=20261206a"></script><script src="phim.js?v=20261206a"></script><script src="khung_lam.js?v=20261211a"></script><script src="ghi_nhap.js?v=20261206a"></script>
 <script>
 'use strict';
 const {$, esc, hhmmss, mas} = APP;
@@ -21,6 +21,7 @@ if (IPAD) document.documentElement.classList.add('ipad');
 const KEY = 'xq_thi_' + may, KEY_GIU = 'xq_thi_giu_' + (mayTho || '');
 const veTrangVao = () => { const du = new URLSearchParams(location.search).get('du_an'); return 'index.html' + (du ? '?du_an=' + encodeURIComponent(du) : '') + '#may'; };
 const TEN = ['Lý thuyết', 'Câu tự đọc phim', '5 câu có phim'], ten_l = ['lý thuyết', 'câu tự đọc phim', '5 câu có phim'];
+const CHU = ['A', 'C', 'B'];   // chữ của phần k: A lý thuyết, B 5 câu có phim, C câu tự đọc phim (anh chốt 11/12)
 const phanMoi = () => [0, 1, 2].map(() => ({pb: 0, pb_nhan: 0, tra_loi: null, luc_uoc: null, cuoi_ok: false, nhan_luc: null}));
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { S = {}; }
@@ -175,13 +176,12 @@ async function taiGoi() {
 /* ---------- thanh bước, dải báo, đồng hồ ---------- */
 function capBuoc(k) {
   const ds = dsPhan(), i = ds.indexOf(k); if (i < 0) return;
-  $('#h-buoc').innerHTML = ds.map((p, j) => `${j ? '<i>→</i>' : ''}<span class="${j === i ? 'on' : j < i ? 'xong' : ''}"${j === i ? ' aria-current="step"' : ''}>${j === i ? `Phần ${i + 1}/${ds.length} · ` : ''}${TEN[p]}</span>`).join('');
+  $('#h-buoc').innerHTML = ds.map((p, j) => `${j ? '<i>→</i>' : ''}<span class="${j === i ? 'on' : j < i ? 'xong' : ''}"${j === i ? ' aria-current="step"' : ''}>${j === i ? `Phần ${CHU[p]} · ` : ''}${TEN[p]}</span>`).join('');
   const tiep = ds[i + 1];
-  DAI.nhac = `<div class="nhac" style="margin:0;border-radius:0;min-height:40px;padding:6px 20px"><b>Phần ${i + 1}/${ds.length} · ${TEN[k]}</b> ${tiep !== undefined ? `Hết giờ tự chuyển sang ${ten_l[tiep]}, không quay lại được.` : 'Hết giờ bài tự gửi.'}</div>`;
+  DAI.nhac = `<div class="nhac" style="margin:0;border-radius:0;min-height:40px;padding:6px 20px"><b>Phần ${CHU[k]} · ${TEN[k]}</b> ${tiep !== undefined ? `Hết giờ tự chuyển sang Phần ${CHU[tiep]} · ${ten_l[tiep]}, không quay lại được.` : 'Hết giờ bài tự gửi.'}</div>`;
 }
 function baoChuyen(k) {
-  const ds = dsPhan(), i = ds.indexOf(k);
-  DAI.chuyen = `<div class="dai c chuyen" style="--c:#D4513A" role="alert">${mas('suzaku_n', 56)}<div><b>Đã sang phần ${i + 1}/${ds.length} · ${TEN[k]}</b><span>Phần trước đã khóa và được gửi đi. Không quay lại được.</span></div></div>`;
+  DAI.chuyen = `<div class="dai c chuyen" style="--c:#D4513A" role="alert">${mas('suzaku_n', 56)}<div><b>Đã sang Phần ${CHU[k]} · ${TEN[k]}</b><span>Phần trước đã khóa và được gửi đi. Không quay lại được.</span></div></div>`;
   setTimeout(() => { DAI.chuyen = ''; renderDai(); }, 8000);   // giữ ít nhất 5 giây
 }
 function renderDai() {
