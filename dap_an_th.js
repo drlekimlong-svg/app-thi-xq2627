@@ -1,10 +1,14 @@
 /* Giao diện đáp án của trang thực hành (đặc tả 5.3, kế hoạch 0.2 mục 5.3): phim bên trái với vùng đúng và dấu hai lượt,
    bảng ba cột Lượt 1 · Lượt 2 · Đáp án bên phải. KHÔNG có con số điểm nào, không đếm số mục đúng. Mọi trạng thái đều có chữ, không chỉ màu.
-   Cần doi_chieu_th.js, phim.js, chung.js, chung.css. Gọi trên một phần tử chủ mới mỗi lần vẽ. */
+   Cần doi_chieu_th.js, phim.js, chung.js, chung.css. Gọi trên một phần tử chủ mới mỗi lần vẽ.
+   15/12/2026 (anh Long duyệt mẫu): trên phim mỗi vòng chỉ ghi số dấu hiệu, mỗi dấu hiệu một màu; nút từng dấu hiệu hoặc bấm dòng C2 để chỉ xem vòng
+   của dấu đó; vòng không tính mặc định ẩn. Cùng kiểu với sua_phim_th.js. */
 'use strict';
 const DapAn = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const MAU_LOAI = {trung: '#2ECC71', mien: '#9AA7A4', sai: '#E25D4A'}, MAU_VONG = '#1ABC9C';
+  const MAU_LOAI = {trung: '#2ECC71', mien: '#9AA7A4', sai: '#E25D4A'};
+  /* mỗi dấu hiệu một màu sáng, tránh đỏ và xanh lá vì hai màu đó đã dùng cho dấu trúng, sai */
+  const MAU_DH = ['#5DADE2', '#F5B041', '#C39BD3', '#F7DC6F', '#48C9B0', '#F1948A'];
   /* trạng thái → [lớp màu, chữ]; chữ luôn có, màu chỉ nhấn thêm */
   const NHAN = {
     dung: ['ok', '✓ đúng'], sai: ['xau', '✗ sai'], trong: ['mut', 'bỏ trống'], khong_cham: ['mut', 'không chấm'], gan_dung: ['vang', '◐ gần đúng'],
@@ -19,7 +23,10 @@ const DapAn = (() => {
 .da-ok{color:var(--teal)}.da-xau{color:var(--red-txt)}.da-vang{color:var(--gold)}.da-mut{color:var(--muted)}
 .da-bang tr.da-gd td{background:var(--panel2);font-weight:700}.da-giang td{color:var(--muted);font-style:italic}.da-tt{margin:0 0 8px;font-size:15px;color:var(--muted)}
 .da-lop[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--teal)}.da-lop[aria-pressed=false]{opacity:.55;text-decoration:line-through}.da-bang ul{margin:0;padding-left:16px}
-.da-ngang{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 10px;background:var(--panel)}`;
+.da-ngang{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 10px;background:var(--panel)}
+.da-so{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;color:#111;font-weight:800;font-size:13px;vertical-align:middle}
+.da-chip{display:inline-flex;align-items:center;gap:6px}.da-chip[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--teal)}
+.da-bang tr[data-chon]{cursor:pointer}.da-bang tr.da-dang td{background:var(--sel)}`;
 
   function ve(host, {chung, de, khoa, giang, bai1, bai2, srcPhim, tieu = 'Đáp án'}) {
     if (!document.getElementById('da-css')) document.head.insertAdjacentHTML('beforeend', `<style id="da-css">${CSS}</style>`);
@@ -36,10 +43,14 @@ const DapAn = (() => {
     }).join('');
     /* tầng b */
     const nDau = Math.max(...r.map((x, i) => x ? Math.min((tl[i].b || []).length, gh.so_dau) : 0));
-    const b1 = co.map(h => hang(esc(h.ten), rr => bg(rr.b.tim[h.id] ? 'tim' : 'chua'), 'cần tìm')).join('');
+    const soDH = {}; co.forEach((h, i) => { soDH[h.id] = i + 1; });
+    const mauDH = id => MAU_DH[(soDH[id] - 1) % MAU_DH.length];
+    const so = id => `<span class="da-so" style="background:${mauDH(id)}">${soDH[id]}</span>`;
+    /* bấm một dòng dấu hiệu thì phim chỉ còn vòng của dấu đó */
+    const b1 = co.map(h => `<tr data-chon="${h.id}" title="Bấm để chỉ xem vòng của dấu hiệu này"><td>${so(h.id)} ${esc(h.ten)}</td>${cell(rr => bg(rr.b.tim[h.id] ? 'tim' : 'chua'))}<td>cần tìm</td></tr>`).join('');
     const b2 = Array.from({length: nDau}, (_, i) => hang(`Dấu bạn đặt ${i + 1}`, (rr, t) => {
       const d = rr.b.dau[i]; if (!d) return '<span class="da-mut">—</span>';
-      return esc(ten(chung.nhan_dau, d.nhan)) + ' ' + bg(d.loai) + (d.dh.length ? ' · ' + d.dh.map(id => esc((co.find(h => h.id === id) || {}).ten)).join(', ') : '');
+      return esc(ten(chung.nhan_dau, d.nhan)) + ' ' + bg(d.loai) + (d.dh.length ? ' · ' + d.dh.map(id => so(id) + ' ' + esc((co.find(h => h.id === id) || {}).ten)).join(', ') : '');
     }, i === 0 ? '<span class="da-mut">trúng = đúng nhãn và nằm trong vòng</span>' : '')).join('') || '<tr><td colspan="4"><span class="da-mut">Không có dấu nào được đặt</span></td></tr>';
     /* tầng c */
     const kc = khoa.c, lb = (ds, ms) => ms.map(m => esc(ten(ds, m))).join('; ') || '—';
@@ -57,26 +68,35 @@ const DapAn = (() => {
 
     host.innerHTML = `<div class="dai-lam" style="height:100%"><div class="cot-phim" id="da-phim"></div><div class="cot-bai" id="da-bai">
       <h2 style="margin:12px 0 4px;font-size:24px">${esc(tieu)} · Chỉ để học, không tính điểm</h2>
-      <p class="da-tt">Vòng xanh: vùng đúng. Vòng nét đứt: hình không tính, không trừ. Vòng nhỏ có chữ L1: dấu lượt 1. Chấm đặc có số: dấu lượt 2.</p>
+      <p class="da-tt">Số trên vòng là số dấu hiệu ở mục C2. Bấm một dấu hiệu (nút trên phim hoặc dòng trong bảng) để chỉ xem vòng của dấu đó. Vòng nhỏ có chữ L1: dấu lượt 1. Chấm đặc có số: dấu lượt 2.</p>
       <table class="bang da-bang" aria-label="So sánh hai lượt với đáp án"><tr><th>Mục</th><th>Lượt 1</th><th>Lượt 2</th><th>Đáp án</th></tr>
         ${dauBang('C1. Đọc phim theo bước')}${a}${gc('a', 'Ghi chú')}
         ${dauBang('C2. Dấu trên phim')}${b1}${b2}${gc('b', 'Ghi chú')}
         ${dauBang('C3. Vấn đề chính')}${c}${gc('c', 'Ghi chú')}
         ${dauBang('C4. Xử trí và kết luận')}${d}${kl}${gc('d', 'Ghi chú')}</table></div></div>`;
-    const L = {vong: true, l1: true, l2: true};
-    const lop = (k, t) => `<button type="button" class="nut nho phu da-lop" data-lop="${k}" aria-pressed="true">${t}</button>`;
+    /* chon: '' = mọi dấu hiệu, hoặc id một dấu hiệu; kt: vòng "không tính" mặc định ẩn */
+    const L = {chon: '', kt: false, l1: true, l2: true}, coKT = dauH.some(h => h.khong_tru);
+    const lop = (k, t) => `<button type="button" class="nut nho phu da-lop" data-lop="${k}" aria-pressed="${L[k]}">${t}</button>`;
+    const chip = (id, t) => `<button type="button" class="nut nho phu da-chip" data-chon="${id}" aria-pressed="false">${t}</button>`;
     const pv = Phim.tao(host.querySelector('#da-phim'), {rong: de.rong, cao: de.cao, src: srcPhim, chiXem: true,
-      themCu: `<span class="da-ngang">${lop('vong', 'Vùng đúng')}${lop('l1', 'Dấu lượt 1')}${lop('l2', 'Dấu lượt 2')}</span>`});
+      themCu: `<span class="da-ngang"><b>Vùng đúng:</b>${chip('', 'Tất cả')}${co.map(h => chip(h.id, `${so(h.id)} ${esc(h.ten)}`)).join('')}${coKT ? lop('kt', 'Hình không tính') : ''}<b style="margin-left:8px">Bài của bạn:</b>${lop('l1', 'Dấu lượt 1')}${lop('l2', 'Dấu lượt 2')}</span>`});
     const ap = () => {
       const vong = [];
-      if (L.vong) dauH.forEach(h => h.vong.forEach(v => vong.push({x: v.x, y: v.y, r: v.r, nhan: h.ten, mau: h.khong_tru ? '#9AA7A4' : MAU_VONG, khongTru: !!h.khong_tru})));
+      dauH.forEach(h => {
+        if (h.khong_tru) { if (L.kt) h.vong.forEach(v => vong.push({x: v.x, y: v.y, r: v.r, mau: '#9AA7A4', khongTru: true})); return; }
+        if (!L.chon || L.chon === h.id) h.vong.forEach(v => vong.push({x: v.x, y: v.y, r: v.r, nhan: String(soDH[h.id]), mau: mauDH(h.id)}));
+      });
       if (L.l1 && r[0]) tl[0].b.slice(0, gh.so_dau).forEach((p, i) => vong.push({x: p.x, y: p.y, r: 16, nhan: 'L1·' + (i + 1), mau: MAU_LOAI[r[0].b.dau[i].loai]}));
       pv.datVong(vong);
       pv.datDau(L.l2 && r[1] ? tl[1].b.slice(0, gh.so_dau).map((p, i) => ({x: p.x, y: p.y, nhan: p.nhan, mau: MAU_LOAI[r[1].b.dau[i].loai], so: i + 1})) : []);
+      host.querySelectorAll('.da-chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.chon === L.chon)));
+      host.querySelectorAll('.da-lop').forEach(b => b.setAttribute('aria-pressed', String(L[b.dataset.lop])));
+      host.querySelectorAll('tr[data-chon]').forEach(t => t.classList.toggle('da-dang', t.dataset.chon === L.chon));
     };
-    host.querySelector('#da-phim').addEventListener('click', e => {
-      const b = e.target.closest('[data-lop]'); if (!b) return;
-      L[b.dataset.lop] = !L[b.dataset.lop]; b.setAttribute('aria-pressed', String(L[b.dataset.lop])); ap();
+    host.querySelector('.dai-lam').addEventListener('click', e => {   // phần tử mới mỗi lần vẽ: không cộng dồn trình nghe
+      const c = e.target.closest('[data-chon]'), b = e.target.closest('[data-lop]');
+      if (c) L.chon = L.chon === c.dataset.chon ? '' : c.dataset.chon; else if (b) L[b.dataset.lop] = !L[b.dataset.lop]; else return;
+      ap();
     });
     ap();
     return {phim: pv};
