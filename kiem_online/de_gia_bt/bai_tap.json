@@ -1,0 +1,54 @@
+{
+ "mo": "2026-12-13T20:00:00+07:00",
+ "han": "2026-12-24T23:59:59+07:00",
+ "xem_den": "2026-12-31T23:59:59+07:00",
+ "an_han_giay": 120,
+ "buoc": [
+  {
+   "id": "b1",
+   "ten": "1. Bước giả 1",
+   "goi_y": "Gợi ý giả cho bước 1.",
+   "toi_da": 600
+  },
+  {
+   "id": "b2",
+   "ten": "2. Bước giả 2",
+   "goi_y": "Gợi ý giả cho bước 2.",
+   "toi_da": 600
+  },
+  {
+   "id": "b3",
+   "ten": "3. Bước giả 3",
+   "goi_y": "Gợi ý giả cho bước 3.",
+   "toi_da": 600
+  },
+  {
+   "id": "b4",
+   "ten": "4. Bước giả 4",
+   "goi_y": "Gợi ý giả cho bước 4.",
+   "toi_da": 600
+  },
+  {
+   "id": "b5",
+   "ten": "5. Bước giả 5",
+   "goi_y": "Gợi ý giả cho bước 5.",
+   "toi_da": 600
+  },
+  {
+   "id": "b6",
+   "ten": "6. Bước giả 6",
+   "goi_y": "Gợi ý giả cho bước 6.",
+   "toi_da": 600
+  },
+  {
+   "id": "b7",
+   "ten": "7. Bước giả 7",
+   "goi_y": "Gợi ý giả cho bước 7.",
+   "toi_da": 400
+  }
+ ],
+ "thu_tu": [
+  "BT1",
+  "BT2"
+ ]
+}

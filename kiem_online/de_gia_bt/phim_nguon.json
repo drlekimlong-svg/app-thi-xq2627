@@ -1,0 +1,16 @@
+[
+ {
+  "ma": "BT1",
+  "tep_drive": "[GIẢ] tệp bịa 1",
+  "nguon": "ĐỀ GIẢ – ảnh tự vẽ bằng Pillow",
+  "xac_nhan": "ĐỀ GIẢ – không ai xác nhận, không cần",
+  "ma_kho": null
+ },
+ {
+  "ma": "BT2",
+  "tep_drive": "[GIẢ] tệp bịa 2",
+  "nguon": "ĐỀ GIẢ – ảnh tự vẽ bằng Pillow",
+  "xac_nhan": "ĐỀ GIẢ – không ai xác nhận, không cần",
+  "ma_kho": null
+ }
+]

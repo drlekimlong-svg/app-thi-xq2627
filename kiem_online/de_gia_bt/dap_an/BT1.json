@@ -1,0 +1,30 @@
+{
+ "ma": "BT1",
+ "buoc": {
+  "b1": "ĐỀ GIẢ – đáp án bịa của bài BT1, bước b1.\n• Ý giả thứ nhất của BT1-b1\n• Ý giả thứ hai của BT1-b1",
+  "b2": "ĐỀ GIẢ – đáp án bịa của bài BT1, bước b2.\n• Ý giả thứ nhất của BT1-b2\n• Ý giả thứ hai của BT1-b2",
+  "b3": "ĐỀ GIẢ – đáp án bịa của bài BT1, bước b3.\n• Ý giả thứ nhất của BT1-b3\n• Ý giả thứ hai của BT1-b3",
+  "b4": "ĐỀ GIẢ – đáp án bịa của bài BT1, bước b4.\n• Ý giả thứ nhất của BT1-b4\n• Ý giả thứ hai của BT1-b4",
+  "b5": "ĐỀ GIẢ – đáp án bịa của bài BT1, bước b5.\n• Ý giả thứ nhất của BT1-b5\n• Ý giả thứ hai của BT1-b5",
+  "b6": "ĐỀ GIẢ – đáp án bịa của bài BT1, bước b6.\n• Ý giả thứ nhất của BT1-b6\n• Ý giả thứ hai của BT1-b6",
+  "b7": "ĐỀ GIẢ – đáp án bịa của bài BT1, bước b7.\n• Ý giả thứ nhất của BT1-b7\n• Ý giả thứ hai của BT1-b7"
+ },
+ "chu_thich": {
+  "tep": "30163d9b511b9656.jpg",
+  "rong": 640,
+  "cao": 720,
+  "chu_giai": [
+   {
+    "mau": "#d62828",
+    "ten_mau": "Khung đỏ giả",
+    "chu": "ĐỀ GIẢ – khối sáng thứ nhất của BT1"
+   },
+   {
+    "mau": "#1d70b8",
+    "ten_mau": "Khung xanh giả",
+    "chu": "ĐỀ GIẢ – khối sáng thứ hai của BT1"
+   }
+  ]
+ },
+ "ghi_chu": "ĐỀ GIẢ – ghi chú bịa của BT1"
+}
